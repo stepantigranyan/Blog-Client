@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PostOptionalAttributes } from '@/features/post/types';
+import { PostCreationAttributes } from '@/features/post/types';
 
 export const PostSchema = z.object({
     title: z
@@ -7,15 +7,13 @@ export const PostSchema = z.object({
         .trim()
         .min(3, { message: 'Title must be at least 3 characters' })
         .max(100, { message: 'Title cannot exceed 100 characters' }),
-    author: z
-        .string()
-        .trim()
-        .min(2, { message: 'Author name must be at least 2 characters' }),
+
     description: z
         .string()
         .trim()
         .min(3, { message: 'Description must be at least 5 characters' })
         .max(250, { message: 'Description cannot exceed 250 characters' }),
+
     content: z
         .string()
         .trim()
@@ -30,6 +28,6 @@ export type PostErrorTypes = Partial<
 export type ActionState = {
     success: boolean;
     message?: string;
-    values?: PostOptionalAttributes;
+    values?: PostCreationAttributes;
     errors?: PostErrorTypes;
 };

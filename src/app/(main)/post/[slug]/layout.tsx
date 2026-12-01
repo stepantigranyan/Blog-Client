@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { Metadata } from 'next';
 
-
 export const metadata: Metadata = {
     title: {
         default: 'Blog',
@@ -9,10 +8,8 @@ export const metadata: Metadata = {
     },
 };
 
-const PostLayout = ({children}: { children: ReactNode}) => {
-    return (
-        <>{children}</>
-    )
+const PostLayout = ({ children }: { children: ReactNode }) => {
+    return <>{children}</>;
 };
 
 export default PostLayout;

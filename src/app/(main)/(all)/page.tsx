@@ -13,10 +13,7 @@ const PostsPage: FC<PostsPageProps> = async ({ searchParams }) => {
     const query = await searchParams;
 
     return (
-        <Suspense
-            key={JSON.stringify(query)}
-            fallback={<PostListLoading />}
-        >
+        <Suspense key={JSON.stringify(query)} fallback={<PostListLoading />}>
             <AllPosts query={query} />
         </Suspense>
     );

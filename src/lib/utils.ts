@@ -42,9 +42,7 @@ export const debounce = <T extends (...args: any) => any>(
     };
 };
 
-export const sortBy = (
-    arr: PostAttributes[],
-    type: SORT_TYPES) => {
+export const sortBy = (arr: PostAttributes[], type: SORT_TYPES) => {
     switch (type) {
         case 'DATE_ASC':
             return arr.sort(
@@ -70,11 +68,11 @@ export const sortBy = (
 };
 
 export const createSlug = (str: string, id: string) => {
-    return `${id}_${
-    str.replace(/([a-z\d])([A-Z])/g, "$1_$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_+|_+$/g, "")}`;
-}
+    return `${id}_${str
+        .replace(/([a-z\d])([A-Z])/g, '$1_$2')
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_+|_+$/g, '')}`;
+};

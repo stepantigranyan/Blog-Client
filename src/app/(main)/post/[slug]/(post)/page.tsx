@@ -14,7 +14,7 @@ export async function generateMetadata(
     return {
         title: {
             default: post!.title,
-            template: `%s | ${post!.title}`
+            template: `%s | ${post!.title}`,
         },
         description: post!.description,
         openGraph: {
@@ -22,8 +22,8 @@ export async function generateMetadata(
             description: post!.description,
             siteName: 'Blog',
             type: 'website',
-        }
-    }
+        },
+    };
 }
 
 const PostInfoPage = async ({

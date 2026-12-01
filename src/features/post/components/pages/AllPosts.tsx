@@ -6,7 +6,7 @@ import PostPagination from '@/features/post/components/pagination/PostPagination
 import { PostSearchOptions } from '@/features/post/types';
 
 import { LIMIT } from '@/lib/consts';
-import { getAllPosts } from '@/features/post/queries';
+import { getAllPosts } from '@/features/post/api';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '@/routes';
 
@@ -24,7 +24,7 @@ const AllPosts: FC<AllPostsProps> = async ({ query }) => {
     } else if (Number(page) >= 1) {
         searchOptions.page = page;
     } else {
-        redirect(`${ROUTES.HOME}?page=1`)
+        redirect(`${ROUTES.MAIN}?page=1`);
     }
 
     if (isNaN(Number(limit))) {
@@ -32,14 +32,15 @@ const AllPosts: FC<AllPostsProps> = async ({ query }) => {
     } else if (Number(limit) >= 1) {
         searchOptions.limit = limit;
     } else {
-        redirect(`${ROUTES.HOME}?page=${searchOptions.page}`);
+        redirect(`${ROUTES.MAIN}?page=${searchOptions.page}`);
     }
-
 
     if (content === undefined) {
         searchOptions.content = '';
     } else if (content.trim() === '') {
-        redirect(`${ROUTES.HOME}?page=${searchOptions.page}&limit=${searchOptions.limit}`);
+        redirect(
+            `${ROUTES.MAIN}?page=${searchOptions.page}&limit=${searchOptions.limit}`
+        );
     } else {
         searchOptions.content = content;
     }
@@ -47,30 +48,31 @@ const AllPosts: FC<AllPostsProps> = async ({ query }) => {
     if (sort === undefined) {
         searchOptions.sort = 'DATE_DESC';
     } else {
-        if (sort === "DATE_DESC" || "DESC" || "DATE_ASC" || "ASC" ) {
+        if (sort === 'DATE_DESC' || 'DESC' || 'DATE_ASC' || 'ASC') {
             searchOptions.sort = sort;
         } else {
-            redirect(`${ROUTES.HOME}?page=${searchOptions.page}&limit=${searchOptions.limit}?conent=${searchOptions.content}`);
+            redirect(
+                `${ROUTES.MAIN}?page=${searchOptions.page}&limit=${searchOptions.limit}?conent=${searchOptions.content}`
+            );
         }
     }
 
-    const allPosts = await getAllPosts(searchOptions);
+    const allPosts = await getAllPosts();
 
-
-    if (!allPosts) {
+    if (!allPosts.success) {
         return;
     }
 
     return (
         <>
-            <PostList data={allPosts.data} />
+            <PostList data={allPosts.data.rows} />
             <div className="relative mt-5 left-1/2 -translate-x-1/2 xl:absolute xl:bottom-10">
-                {allPosts.allPages > 1 && allPosts.data.length > 0 && (
-                    <PostPagination
-                        allPages={allPosts.allPages}
-                        currentPage={+searchOptions.page!}
-                    />
-                )}
+                {/*{allPosts.allPages > 1 && allPosts.data.length > 0 && (*/}
+                {/*    <PostPagination*/}
+                {/*        allPages={allPosts.allPages}*/}
+                {/*        currentPage={+searchOptions.page!}*/}
+                {/*    />*/}
+                {/*)}*/}
             </div>
         </>
     );

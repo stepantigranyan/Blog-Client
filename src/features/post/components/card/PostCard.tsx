@@ -31,7 +31,7 @@ const PostCard: FC<PostCardProps> = ({
 
     const handleShowInfo = () => {
         sessionStorage.setItem('prevPage', searchParams.toString());
-        const slug = createSlug(title, id)
+        const slug = createSlug(title, id);
         router.push(`${ROUTES.GET_POST(slug)}`);
     };
 

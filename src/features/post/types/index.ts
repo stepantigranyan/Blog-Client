@@ -6,13 +6,16 @@ export interface PostAttributes {
     author: string;
     description: string;
     content: string;
+
+    slug: string;
+
     createdAt: string;
     updatedAt: string;
 }
 
-export interface PostOptionalAttributes extends Omit<
+export interface PostCreationAttributes extends Omit<
     PostAttributes,
-    'id' | 'createdAt' | 'updatedAt'
+    'id' | 'createdAt' | 'updatedAt' | 'slug'
 > {}
 
 export interface PostSearchOptions {

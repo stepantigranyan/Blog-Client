@@ -13,12 +13,11 @@ interface EditPostPageProps {
 
 export const metadata: Metadata = {
     title: 'Edit',
-}
+};
 
 const EditPostPage: FC<EditPostPageProps> = async ({ params }) => {
-
     const { slug } = await params;
-    const id = slug.split('_')[0]
+    const id = slug.split('_')[0];
 
     const post = await getPost(id);
 
@@ -31,7 +30,7 @@ const EditPostPage: FC<EditPostPageProps> = async ({ params }) => {
         success: false,
     };
 
-    return <PostForm slug={slug} initialData={data} key={Date.now()}/>;
+    return <PostForm slug={slug} initialData={data} key={Date.now()} />;
 };
 
 export default EditPostPage;

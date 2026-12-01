@@ -11,11 +11,9 @@ import {
 } from '@/components/ui/input-group';
 import { Button } from '@/components/ui/button';
 
-
-import {  Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { ROUTES } from '@/routes';
 import { debounce } from '@/lib/utils';
-
 
 const PostListSearch = () => {
     const searchParams = useSearchParams();
@@ -32,7 +30,9 @@ const PostListSearch = () => {
     const handleSearch = (event: SubmitEvent) => {
         event.preventDefault();
         const sort = searchParams.get('sort');
-        debouncedPush(`${ROUTES.HOME}?content=${search}&${sort ? `sort=${sort}` : ''}`);
+        debouncedPush(
+            `${ROUTES.HOME}?content=${search}&${sort ? `sort=${sort}` : ''}`
+        );
     };
 
     const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -41,9 +41,10 @@ const PostListSearch = () => {
 
         if (value.trim().length || value.length === 0) {
             const sort = searchParams.get('sort');
-            debouncedPush(`${ROUTES.HOME}?content=${value}${sort ? `&sort=${sort}` : ''}`);
+            debouncedPush(
+                `${ROUTES.HOME}?content=${value}${sort ? `&sort=${sort}` : ''}`
+            );
         }
-
     };
 
     const handleReset = () => {
@@ -51,7 +52,7 @@ const PostListSearch = () => {
         const query = new URLSearchParams(searchParams);
         query.delete('content');
         router.push(`${ROUTES.HOME}?${query}`);
-    }
+    };
 
     return (
         <div className="w-full md:w-1/2">

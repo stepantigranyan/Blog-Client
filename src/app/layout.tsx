@@ -26,7 +26,7 @@ export const metadata: Metadata = {
         siteName: 'Blog',
         title: 'Blog',
         description: 'Blog Website',
-    }
+    },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -35,19 +35,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             lang="en"
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
-        <head>
-            <title>Blog</title>
-        </head>
-        <body className={`${geistSans.className}`}>
-                <header className="absolute top-0 left-0 w-full shadow-sm">
-                    <Wrapper>
-                        <Header />
-                    </Wrapper>
-                </header>
-                <div className="mt-20">
-                    <Wrapper>{children}</Wrapper>
-                </div>
-            </body>
+            <head>
+                <title>Blog</title>
+            </head>
+            <body className={`${geistSans.className}`}>{children}</body>
         </html>
     );
 }

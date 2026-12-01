@@ -15,7 +15,7 @@ const Header = () => {
 
             <ul className="flex items-center gap-4">
                 <li>
-                    <Link href={ROUTES.HOME} className="inline-block py-3">
+                    <Link href={ROUTES.MAIN} className="inline-block py-3">
                         <span className={`text-sm`}>All Posts</span>
                     </Link>
                 </li>

@@ -1,6 +1,12 @@
 'use client';
 
-import { FC, startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import {
+    FC,
+    startTransition,
+    useActionState,
+    useEffect,
+    useState,
+} from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 
@@ -18,7 +24,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { createPost, editPost } from '@/features/post/actions';
+// import { editPost } from '@/features/post/actions';
+import { createPost } from '@/features/post/api';
 import { ActionState, PostErrorTypes } from '@/features/post/shemas';
 
 import { ROUTES } from '@/routes';
@@ -31,7 +38,6 @@ interface PostFormProps {
 
 const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
     const postId = slug?.split('_')[0];
-    const formRef = useRef(null)
     const [state, formAction, isPending] = useActionState(
         async (prevState: ActionState, payload: FormData | 'RESET') => {
             if (payload === 'RESET') {
@@ -39,7 +45,7 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
             }
 
             if (postId) {
-                return editPost(postId, prevState, payload);
+                // return editPost(postId, prevState, payload);
             }
 
             return createPost(prevState, payload);
@@ -51,7 +57,6 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
         startTransition(() => {
             formAction('RESET');
         });
-        formRef.current?.reset();
     };
 
     const [errors, setErrors] = useState<PostErrorTypes | undefined>(undefined);
@@ -62,12 +67,18 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
 
     useEffect(() => {
         return () => {
-            resetForm()
-        }
+            resetForm();
+        };
     }, []);
 
+    console.log(state)
+
     if (state.success) {
-        redirect(postId ? ROUTES.GET_POST(createSlug(state.values!.title, postId)) : ROUTES.HOME);
+        redirect(
+            postId
+                ? ROUTES.GET_POST(createSlug(state.values!.title, postId))
+                : ROUTES.MAIN
+        );
     }
 
     const handleInput = (name: string) => {
@@ -90,7 +101,7 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
                     </CardDescription>
                 </CardHeader>
 
-                <form action={formAction} ref={formRef}>
+                <form action={formAction}>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="title">Title</Label>
@@ -105,23 +116,6 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
                             {errors?.title && (
                                 <p className="text-sm font-medium text-destructive">
                                     {errors.title}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="author">Author</Label>
-                            <Input
-                                onChange={() => handleInput('author')}
-                                id="author"
-                                name="author"
-                                placeholder="Author name"
-                                defaultValue={state?.values?.author}
-                                aria-invalid={!!errors?.author}
-                            />
-                            {errors?.author && (
-                                <p className="text-sm font-medium text-destructive">
-                                    {errors.author}
                                 </p>
                             )}
                         </div>
@@ -170,9 +164,7 @@ const PostForm: FC<PostFormProps> = ({ slug, initialData }) => {
                         >
                             <Link
                                 href={
-                                    postId
-                                        ? ROUTES.GET_POST(slug)
-                                        : ROUTES.HOME
+                                    postId ? ROUTES.GET_POST(slug) : ROUTES.MAIN
                                 }
                             >
                                 Cancel
