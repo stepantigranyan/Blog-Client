@@ -1,9 +1,8 @@
-import {getAccessToken} from "@http/store";
 
-const AllPostsPage = () => {
+
+const AllPostsPage = async () => {
     return (
         <div>
-            {getAccessToken()}
         </div>
     )
 };

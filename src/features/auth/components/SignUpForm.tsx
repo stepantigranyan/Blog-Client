@@ -1,6 +1,6 @@
 'use client';
 
-import {useActionState, useEffect, useState} from "react";
+import {startTransition, useActionState, useEffect, useLayoutEffect, useState} from "react";
 import {useRouter} from 'next/navigation'
 
 import {signUp, SignUpStateAttributes} from "@features/auth/services";
@@ -23,12 +23,35 @@ const SignUpForm = () => {
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const [showConfirmedPassword, setShowConfirmedPassword] = useState<boolean>(false);
 
-    const [state, formAction, isPending] = useActionState<SignUpStateAttributes, FormData>(signUp, initialData);
+    const [state, formAction, isPending] = useActionState<SignUpStateAttributes, FormData | 'RESET'>(
+        (prevState, payload: FormData | 'RESET') => {
+            if (payload === 'RESET') {
+                return initialData;
+            }
+
+            return signUp(prevState, payload);
+        }, initialData);
     const [errors, setErrors] = useState<SignUpErrorAttributes | null>(null);
 
+    const resetForm = () => {
+        startTransition(() => {
+            formAction('RESET');
+        });
+    };
+
     useEffect(() => {
-        setErrors(state.api.errors ?? null);
-    }, [state]);
+        if (state.api.success) {
+            router.replace("/");
+        } else {
+            setErrors(state.api.errors ?? null);
+        }
+    }, [router, state]);
+
+    useLayoutEffect(() => {
+        return () => {
+            resetForm();
+        }
+    }, []);
 
     const handleRemoveErrors = (...ids: string[]) => {
         const newErrors = { ...errors };

@@ -50,7 +50,6 @@ api.interceptors.response.use(
                 originalRequest.headers.Authorization = `Bearer ${data.data!.accessToken}`;
 
                 setAccessToken(data.data!.accessToken);
-
                 return api(originalRequest);
             } catch (refreshError) {
                 delete api.defaults.headers.common['Authorization'];

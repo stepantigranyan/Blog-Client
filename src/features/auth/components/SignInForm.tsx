@@ -1,7 +1,7 @@
 'use client';
 
 import {useRouter} from "next/navigation";
-import {useActionState, useState} from "react";
+import {startTransition, useActionState, useEffect, useLayoutEffect, useState} from "react";
 
 import {signIn, SignInStateAttributes} from '@features/auth/services'
 
@@ -9,8 +9,9 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} f
 import {Label} from "@components/ui/label";
 import {Input} from "@components/ui/input";
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@components/ui/input-group";
-import {Eye, EyeOff} from "lucide-react";
 import {Button} from "@components/ui/button";
+
+import {Eye, EyeOff} from "lucide-react";
 
 const initialData = {
     values: {},
@@ -20,8 +21,34 @@ const initialData = {
 const SignInForm = () => {
     const router = useRouter();
 
-    const [state, formAction, isPending] = useActionState<SignInStateAttributes, FormData>(signIn, initialData);
+    const [state, formAction, isPending] = useActionState<SignInStateAttributes, FormData | 'RESET'>(
+        (prevState, payload: FormData | 'RESET') => {
+            if (payload === 'RESET') {
+                return initialData;
+            }
+
+            return signIn(prevState, payload);
+        }, initialData);
+
     const [showPassword, setShowPassword] = useState<boolean>(false);
+
+    const resetForm = () => {
+        startTransition(() => {
+            formAction('RESET');
+        });
+    };
+
+    useEffect(() => {
+        if (state.api.success) {
+            router.replace('/');
+        }
+    }, [router, state])
+
+    useLayoutEffect(() => {
+        return () => {
+            resetForm();
+        }
+    }, []);
 
     return (
         <Card className="w-full max-w-md mx-auto">

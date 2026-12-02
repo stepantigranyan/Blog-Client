@@ -5,7 +5,6 @@ import {SignInAttributes, SignInResponse, SignUpAttributes, SignUpResponse} from
 
 import { isAxiosError } from "axios";
 import {setAccessToken} from "@http/store";
-import {redirect} from "next/navigation";
 
 export interface SignUpStateAttributes {
     values: SignUpAttributes;
@@ -47,6 +46,11 @@ export const signUp = async (prevState: SignUpStateAttributes, formData: FormDat
         const accessToken = response.data.data!.accessToken;
 
         setAccessToken(accessToken);
+
+        return {
+            values: {},
+            api: response.data,
+        } as SignUpStateAttributes;
     } catch (error) {
         if (isAxiosError<SignUpResponse>(error) && error.response?.data) {
             return ({
@@ -64,8 +68,6 @@ export const signUp = async (prevState: SignUpStateAttributes, formData: FormDat
             }
         } as SignUpStateAttributes;
     }
-
-    redirect('/');
 };
 
 export const signIn = async (prevState: SignInStateAttributes, formData: FormData) => {
@@ -78,7 +80,13 @@ export const signIn = async (prevState: SignInStateAttributes, formData: FormDat
         const response = await api.post<SignInResponse>('/user/login', rawData);
 
         const accessToken = response.data.data!.accessToken;
+
         setAccessToken(accessToken);
+
+        return {
+            values: {},
+            api: response.data,
+        } as SignInStateAttributes;
     } catch (error) {
         if (isAxiosError<SignInResponse>(error) && error.response?.data) {
             return ({
@@ -96,6 +104,4 @@ export const signIn = async (prevState: SignInStateAttributes, formData: FormDat
             }
         } as SignInStateAttributes;
     }
-
-    redirect('/');
 }
