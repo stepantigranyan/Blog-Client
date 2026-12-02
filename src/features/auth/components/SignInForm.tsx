@@ -1,0 +1,104 @@
+'use client';
+
+import {useRouter} from "next/navigation";
+import {useActionState, useState} from "react";
+
+import {signIn, SignInStateAttributes} from '@features/auth/services'
+
+import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@components/ui/card";
+import {Label} from "@components/ui/label";
+import {Input} from "@components/ui/input";
+import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@components/ui/input-group";
+import {Eye, EyeOff} from "lucide-react";
+import {Button} from "@components/ui/button";
+
+const initialData = {
+    values: {},
+    api: {}
+} as SignInStateAttributes;
+
+const SignInForm = () => {
+    const router = useRouter();
+
+    const [state, formAction, isPending] = useActionState<SignInStateAttributes, FormData>(signIn, initialData);
+    const [showPassword, setShowPassword] = useState<boolean>(false);
+
+    return (
+        <Card className="w-full max-w-md mx-auto">
+            <CardHeader className="space-y-1">
+                <CardTitle className="text-2xl font-bold tracking-tight">
+                    Sign in to your account
+                </CardTitle>
+                <CardDescription>
+                    Use your credentials below to continue.
+                </CardDescription>
+            </CardHeader>
+
+            <form action={formAction}>
+                <CardContent  className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <div>
+                            <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                defaultValue={state.values.email ?? ''}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="password">Password</Label>
+                        <div>
+                            <InputGroup>
+                                <InputGroupInput
+                                    id="password"
+                                    name="password"
+                                    type={showPassword ? "text" : "password"}
+                                    defaultValue={state.values.password ?? ''}
+                                />
+                                <InputGroupAddon align='inline-end'>
+                                    <InputGroupButton size='icon-xs' onClick={() => setShowPassword((prev) => !prev)}>
+                                        {showPassword ? (
+                                            <EyeOff />
+                                        ) : (
+                                            <Eye />
+                                        )}
+                                    </InputGroupButton>
+                                </InputGroupAddon>
+                            </InputGroup>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
+                        <p>
+                            {!state.api.success && state.api.message}
+                        </p>
+                    </div>
+
+                </CardContent>
+
+                <CardFooter className="flex flex-col gap-2">
+                    <Button disabled={isPending} type="submit" className="w-full">
+                        Sign In
+                    </Button>
+
+                    <p className="text-center text-sm text-muted-foreground">
+                        Don&#39;t have an account?
+                        <Button
+                            disabled={isPending}
+                            variant='link'
+                            onClick={() => router.push('/sign-up')}
+                        >
+                            Sign up
+                        </Button>
+                    </p>
+                </CardFooter>
+            </form>
+
+        </Card>
+    )
+};
+
+export default SignInForm;
