@@ -1,7 +1,7 @@
-import SignUpForm from "@features/auth/components/SignUpForm";
+import SignUpForm from '@features/auth/components/SignUpForm';
 
 const SignUpPage = () => {
-    return (<SignUpForm />)
+    return <SignUpForm />;
 };
 
 export default SignUpPage;

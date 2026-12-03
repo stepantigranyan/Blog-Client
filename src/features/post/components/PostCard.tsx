@@ -1,18 +1,39 @@
-import {FC} from "react";
-import { useRouter } from "next/navigation";
+'use client';
 
-import {PostCardAttributes} from "@features/post/types";
+import { FC } from 'react';
+import {useRouter, useSearchParams} from 'next/navigation';
 
-import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@components/ui/card";
-import {CalendarIcon} from "lucide-react";
+import { PostCardAttributes } from '@features/post/types';
 
-import {formatToLongDate} from "@features/post/lib/utils";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@components/ui/card';
 
-import { ROUTES } from "@config/routes";
+import { CalendarIcon } from 'lucide-react';
 
-const PostCard: FC<PostCardAttributes> = ({title, description, author, slug, createdAt}) => {
+import { formatToLongDate } from '@features/post/utils';
+
+import { ROUTES } from '@config/routes';
+
+const PostCard: FC<PostCardAttributes> = ({
+    title,
+    description,
+    author,
+    slug,
+    createdAt,
+}) => {
     const router = useRouter();
+    const searchParams = useSearchParams();
 
+    const handleShowInfo = () => {
+        sessionStorage.setItem('prevPage', searchParams.toString());
+        router.push(ROUTES.ONE_POST_PAGE(slug));
+    };
 
     return (
         <Card className="min-h-70 flex flex-col justify-between w-full transition-shadow hover:shadow-md">
@@ -23,7 +44,7 @@ const PostCard: FC<PostCardAttributes> = ({title, description, author, slug, cre
                         <span>{formatToLongDate(createdAt)}</span>
                     </div>
                     <CardTitle
-                        onClick={() => router.replace(ROUTES.ONE_POST_PAGE(slug))}
+                        onClick={handleShowInfo}
                         className="line-clamp-3 cursor-pointer text-xl leading-snug"
                     >
                         {title}
@@ -39,9 +60,11 @@ const PostCard: FC<PostCardAttributes> = ({title, description, author, slug, cre
 
             <CardFooter className="border-t pt-4">
                 <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-medium">{author.name}</span>
+                    <span className="text-sm font-medium">{author.username}</span>
                 </div>
             </CardFooter>
         </Card>
-    )
-}
+    );
+};
+
+export default PostCard;

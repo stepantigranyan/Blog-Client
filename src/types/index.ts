@@ -6,7 +6,4 @@ export interface ApiResponse<TData, TErrors> {
     errors?: TErrors;
 }
 
-export interface TokensAttributes {
-    accessToken: string;
-    refreshToken: string;
-}
+export type Visibility = 'all' | 'guest' | 'user';

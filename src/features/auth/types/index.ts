@@ -1,4 +1,20 @@
-import { ApiResponse, TokensAttributes } from "@/types";
+import { ApiResponse } from '@/types';
+
+export interface TokensAttributes {
+    accessToken: string;
+    refreshToken: string;
+}
+
+export interface UserAttributes {
+    id: string;
+    email: string;
+    username: string;
+}
+
+export interface AuthResponse {
+    tokens: TokensAttributes;
+    user: UserAttributes;
+}
 
 export interface SignUpAttributes {
     email: string;
@@ -8,7 +24,7 @@ export interface SignUpAttributes {
 }
 
 export type SignUpErrorAttributes = Partial<SignUpAttributes>;
-export type SignUpResponse = ApiResponse<TokensAttributes, SignUpErrorAttributes>;
+export type SignUpResponse = ApiResponse<AuthResponse, SignUpErrorAttributes>;
 
 export interface SignInAttributes {
     email: string;
@@ -16,4 +32,4 @@ export interface SignInAttributes {
 }
 
 export type SignInErrorAttributes = Partial<SignInAttributes>;
-export type SignInResponse = ApiResponse<TokensAttributes, SignInAttributes>;
+export type SignInResponse = ApiResponse<AuthResponse, SignInAttributes>;

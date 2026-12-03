@@ -1,3 +1,11 @@
+import {ApiResponse} from "@/types";
+
+export interface PostsSearchParams {
+    page?: string;
+    limit?: number;
+    sort?: string;
+}
+
 export interface PostAttributes {
     id: string;
 
@@ -8,11 +16,22 @@ export interface PostAttributes {
     slug: string;
 
     author: {
-        name: string;
+        id: string;
+        username: string;
     };
 
     createdAt: string;
     updatedAt: string;
 }
 
-export type PostCardAttributes = Omit<PostAttributes, 'id' | 'updatedAt' | 'content'>
+export type PostCardAttributes = Omit<
+    PostAttributes,
+    'id' | 'updatedAt' | 'content'
+>;
+
+export interface AllPostsAttributes {
+    rows: PostAttributes[];
+    count: number;
+}
+
+export type AllPostsResponse =  ApiResponse<AllPostsAttributes, never>;

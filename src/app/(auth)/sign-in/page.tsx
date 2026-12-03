@@ -1,7 +1,7 @@
-import SignInForm from "@features/auth/components/SignInForm";
+import SignInForm from '@features/auth/components/SignInForm';
 
 const SignInPage = () => {
-    return (<SignInForm />)
+    return <SignInForm />;
 };
 
 export default SignInPage;

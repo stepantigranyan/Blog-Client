@@ -1,10 +1,17 @@
 'use server';
 
-import { api } from '@/http'
-import {SignInAttributes, SignInResponse, SignUpAttributes, SignUpResponse} from "@features/auth/types";
+import { api } from '@/http';
 
-import { isAxiosError } from "axios";
-import {setAccessToken} from "@http/store";
+import {
+    SignInAttributes,
+    SignInResponse,
+    SignUpAttributes,
+    SignUpResponse,
+} from '@features/auth/types';
+
+import { isAxiosError } from 'axios';
+import { setAccessToken } from '@/http';
+import { cookies } from 'next/headers';
 
 export interface SignUpStateAttributes {
     values: SignUpAttributes;
@@ -16,7 +23,10 @@ export interface SignInStateAttributes {
     api: SignInResponse;
 }
 
-export const signUp = async (prevState: SignUpStateAttributes, formData: FormData) => {
+export const signUp = async (
+    prevState: SignUpStateAttributes,
+    formData: FormData
+) => {
     const email = formData.get('email') as string;
     const username = formData.get('username') as string;
     const password = formData.get('password') as string;
@@ -30,33 +40,55 @@ export const signUp = async (prevState: SignUpStateAttributes, formData: FormDat
             api: {
                 status: 400,
                 success: false,
-                message: 'Registration failed. Please fix the highlighted fields.',
+                message:
+                    'Registration failed. Please fix the highlighted fields.',
                 errors: {
                     confirmPassword: 'Passwords dont match',
                 },
-            }
-        }
+            },
+        };
 
         return err;
     }
 
     try {
-        const response = await api.post<SignUpResponse>('/user/registration', { email, username, password });
+        const response = await api.post<SignUpResponse>('/user/registration', {
+            email,
+            username,
+            password,
+        });
 
-        const accessToken = response.data.data!.accessToken;
+        const setCookieHeader = response.headers['set-cookie'];
+
+        if (setCookieHeader) {
+            const cookieStore = await cookies();
+            const refreshCookieStr = setCookieHeader.find((c) =>
+                c.startsWith('refreshToken=')
+            );
+
+            if (refreshCookieStr) {
+                const tokenValue = refreshCookieStr.split(';')[0].split('=')[1];
+
+                cookieStore.set('refreshToken', tokenValue, {
+                    httpOnly: true,
+                    maxAge: 60 * 30,
+                });
+            }
+        }
+
+        const accessToken = response.data.data?.tokens.accessToken || null;
 
         setAccessToken(accessToken);
-
         return {
             values: {},
             api: response.data,
         } as SignUpStateAttributes;
     } catch (error) {
         if (isAxiosError<SignUpResponse>(error) && error.response?.data) {
-            return ({
+            return {
                 values: rawData,
                 api: error.response.data,
-            } as SignUpStateAttributes);
+            } as SignUpStateAttributes;
         }
 
         return {
@@ -65,12 +97,15 @@ export const signUp = async (prevState: SignUpStateAttributes, formData: FormDat
                 success: false,
                 status: 500,
                 message: 'Internal Server Error',
-            }
+            },
         } as SignUpStateAttributes;
     }
 };
 
-export const signIn = async (prevState: SignInStateAttributes, formData: FormData) => {
+export const signIn = async (
+    prevState: SignInStateAttributes,
+    formData: FormData
+) => {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
@@ -79,8 +114,25 @@ export const signIn = async (prevState: SignInStateAttributes, formData: FormDat
     try {
         const response = await api.post<SignInResponse>('/user/login', rawData);
 
-        const accessToken = response.data.data!.accessToken;
+        const setCookieHeader = response.headers['set-cookie'];
 
+        if (setCookieHeader) {
+            const cookieStore = await cookies();
+            const refreshCookieStr = setCookieHeader.find((c) =>
+                c.startsWith('refreshToken=')
+            );
+
+            if (refreshCookieStr) {
+                const tokenValue = refreshCookieStr.split(';')[0].split('=')[1];
+
+                cookieStore.set('refreshToken', tokenValue, {
+                    httpOnly: true,
+                    maxAge: 60 * 30,
+                });
+            }
+        }
+
+        const accessToken = response.data.data?.tokens.accessToken || null;
         setAccessToken(accessToken);
 
         return {
@@ -89,10 +141,10 @@ export const signIn = async (prevState: SignInStateAttributes, formData: FormDat
         } as SignInStateAttributes;
     } catch (error) {
         if (isAxiosError<SignInResponse>(error) && error.response?.data) {
-            return ({
+            return {
                 values: rawData,
                 api: error.response.data,
-            } as SignInStateAttributes);
+            } as SignInStateAttributes;
         }
 
         return {
@@ -101,7 +153,7 @@ export const signIn = async (prevState: SignInStateAttributes, formData: FormDat
                 success: false,
                 status: 500,
                 message: 'Internal Server Error',
-            }
+            },
         } as SignInStateAttributes;
     }
-}
+};

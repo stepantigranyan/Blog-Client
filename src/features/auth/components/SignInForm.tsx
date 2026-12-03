@@ -1,53 +1,77 @@
 'use client';
 
-import {useRouter} from "next/navigation";
-import {startTransition, useActionState, useEffect, useLayoutEffect, useState} from "react";
+import { useRouter } from 'next/navigation';
+import {
+    startTransition,
+    useActionState,
+    useEffect,
+    useLayoutEffect,
+    useState,
+} from 'react';
 
-import {signIn, SignInStateAttributes} from '@features/auth/services'
+import { signIn, SignInStateAttributes } from '@features/auth/services';
 
-import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@components/ui/card";
-import {Label} from "@components/ui/label";
-import {Input} from "@components/ui/input";
-import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@components/ui/input-group";
-import {Button} from "@components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@components/ui/card';
+import { Label } from '@components/ui/label';
+import { Input } from '@components/ui/input';
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupButton,
+    InputGroupInput,
+} from '@components/ui/input-group';
+import { Button } from '@components/ui/button';
 
-import {Eye, EyeOff} from "lucide-react";
+import { Eye, EyeOff } from 'lucide-react';
+
+import { ROUTES } from '@config/routes';
+
+const RESET = 'RESET';
 
 const initialData = {
     values: {},
-    api: {}
+    api: {},
 } as SignInStateAttributes;
 
 const SignInForm = () => {
     const router = useRouter();
 
-    const [state, formAction, isPending] = useActionState<SignInStateAttributes, FormData | 'RESET'>(
-        (prevState, payload: FormData | 'RESET') => {
-            if (payload === 'RESET') {
-                return initialData;
-            }
+    const [state, formAction, isPending] = useActionState<
+        SignInStateAttributes,
+        FormData | typeof RESET
+    >((prevState, payload: FormData | typeof RESET) => {
+        if (payload === RESET) {
+            return initialData;
+        }
 
-            return signIn(prevState, payload);
-        }, initialData);
+        return signIn(prevState, payload);
+    }, initialData);
 
     const [showPassword, setShowPassword] = useState<boolean>(false);
 
     const resetForm = () => {
         startTransition(() => {
-            formAction('RESET');
+            formAction(RESET);
         });
     };
 
     useEffect(() => {
         if (state.api.success) {
-            router.replace('/');
+            router.replace(ROUTES.LANDING_PAGE);
         }
-    }, [router, state])
+    }, [router, state]);
 
     useLayoutEffect(() => {
         return () => {
             resetForm();
-        }
+        };
     }, []);
 
     return (
@@ -62,7 +86,7 @@ const SignInForm = () => {
             </CardHeader>
 
             <form action={formAction}>
-                <CardContent  className="space-y-4">
+                <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
                         <div>
@@ -82,16 +106,17 @@ const SignInForm = () => {
                                 <InputGroupInput
                                     id="password"
                                     name="password"
-                                    type={showPassword ? "text" : "password"}
+                                    type={showPassword ? 'text' : 'password'}
                                     defaultValue={state.values.password ?? ''}
                                 />
-                                <InputGroupAddon align='inline-end'>
-                                    <InputGroupButton size='icon-xs' onClick={() => setShowPassword((prev) => !prev)}>
-                                        {showPassword ? (
-                                            <EyeOff />
-                                        ) : (
-                                            <Eye />
-                                        )}
+                                <InputGroupAddon align="inline-end">
+                                    <InputGroupButton
+                                        size="icon-xs"
+                                        onClick={() =>
+                                            setShowPassword((prev) => !prev)
+                                        }
+                                    >
+                                        {showPassword ? <EyeOff /> : <Eye />}
                                     </InputGroupButton>
                                 </InputGroupAddon>
                             </InputGroup>
@@ -99,15 +124,16 @@ const SignInForm = () => {
                     </div>
 
                     <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
-                        <p>
-                            {!state.api.success && state.api.message}
-                        </p>
+                        <p>{!state.api.success && state.api.message}</p>
                     </div>
-
                 </CardContent>
 
                 <CardFooter className="flex flex-col gap-2">
-                    <Button disabled={isPending} type="submit" className="w-full">
+                    <Button
+                        disabled={isPending}
+                        type="submit"
+                        className="w-full"
+                    >
                         Sign In
                     </Button>
 
@@ -115,17 +141,16 @@ const SignInForm = () => {
                         Don&#39;t have an account?
                         <Button
                             disabled={isPending}
-                            variant='link'
-                            onClick={() => router.push('/sign-up')}
+                            variant="link"
+                            onClick={() => router.push(ROUTES.SIGN_UP)}
                         >
                             Sign up
                         </Button>
                     </p>
                 </CardFooter>
             </form>
-
         </Card>
-    )
+    );
 };
 
 export default SignInForm;

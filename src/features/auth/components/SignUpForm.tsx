@@ -1,47 +1,71 @@
 'use client';
 
-import {startTransition, useActionState, useEffect, useLayoutEffect, useState} from "react";
-import {useRouter} from 'next/navigation'
+import {
+    startTransition,
+    useActionState,
+    useEffect,
+    useLayoutEffect,
+    useState,
+} from 'react';
+import { useRouter } from 'next/navigation';
 
-import {signUp, SignUpStateAttributes} from "@features/auth/services";
-import {SignUpErrorAttributes} from "@features/auth/types";
+import { signUp, SignUpStateAttributes } from '@features/auth/services';
+import { SignUpErrorAttributes } from '@features/auth/types';
 
-import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@/components/ui/card";
-import {InputGroup, InputGroupInput, InputGroupAddon, InputGroupButton} from "@/components/ui/input-group";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import {
+    InputGroup,
+    InputGroupInput,
+    InputGroupAddon,
+    InputGroupButton,
+} from '@/components/ui/input-group';
 
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from 'lucide-react';
+import { ROUTES } from '@config/routes';
 
-const initialData = { values: {}, api: {}} as SignUpStateAttributes;
+const RESET = 'RESET';
+
+const initialData = { values: {}, api: {} } as SignUpStateAttributes;
 
 const SignUpForm = () => {
     const router = useRouter();
 
     const [showPassword, setShowPassword] = useState<boolean>(false);
-    const [showConfirmedPassword, setShowConfirmedPassword] = useState<boolean>(false);
+    const [showConfirmedPassword, setShowConfirmedPassword] =
+        useState<boolean>(false);
 
-    const [state, formAction, isPending] = useActionState<SignUpStateAttributes, FormData | 'RESET'>(
-        (prevState, payload: FormData | 'RESET') => {
-            if (payload === 'RESET') {
-                return initialData;
-            }
+    const [state, formAction, isPending] = useActionState<
+        SignUpStateAttributes,
+        FormData | typeof RESET
+    >((prevState, payload: FormData | typeof RESET) => {
+        if (payload === RESET) {
+            return initialData;
+        }
 
-            return signUp(prevState, payload);
-        }, initialData);
+        return signUp(prevState, payload);
+    }, initialData);
     const [errors, setErrors] = useState<SignUpErrorAttributes | null>(null);
 
     const resetForm = () => {
         startTransition(() => {
-            formAction('RESET');
+            formAction(RESET);
         });
     };
 
     useEffect(() => {
         if (state.api.success) {
-            router.replace("/");
+            router.replace(ROUTES.LANDING_PAGE);
         } else {
             setErrors(state.api.errors ?? null);
         }
@@ -50,7 +74,7 @@ const SignUpForm = () => {
     useLayoutEffect(() => {
         return () => {
             resetForm();
-        }
+        };
     }, []);
 
     const handleRemoveErrors = (...ids: string[]) => {
@@ -61,7 +85,7 @@ const SignUpForm = () => {
         }
 
         setErrors(newErrors);
-    }
+    };
 
     return (
         <Card className="w-full max-w-md mx-auto">
@@ -75,124 +99,144 @@ const SignUpForm = () => {
             </CardHeader>
 
             <form action={formAction}>
-                <CardContent  className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
-                            <div className=" relative">
-                                <Input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="name@example.com"
-                                    aria-invalid={!!errors?.email}
-                                    defaultValue={state.values.email ?? ''}
-                                    onChange={() => handleRemoveErrors('email')}
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <div className=" relative">
+                            <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                placeholder="name@example.com"
+                                aria-invalid={!!errors?.email}
+                                defaultValue={state.values.email ?? ''}
+                                onChange={() => handleRemoveErrors('email')}
+                            />
+
+                            {errors?.email && (
+                                <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    {errors.email}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="username">Username</Label>
+                        <div className="relative">
+                            <Input
+                                id="username"
+                                name="username"
+                                type="text"
+                                placeholder="John Doe"
+                                aria-invalid={!!errors?.username}
+                                defaultValue={state.values.username ?? ''}
+                                onChange={() => handleRemoveErrors('username')}
+                            />
+
+                            {errors?.username && (
+                                <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    {errors.username}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="password">Password</Label>
+                        <div className="relative">
+                            <InputGroup>
+                                <InputGroupInput
+                                    id="password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    aria-invalid={!!errors?.password}
+                                    defaultValue={state.values.password ?? ''}
+                                    onChange={() =>
+                                        handleRemoveErrors('password')
+                                    }
                                 />
+                                <InputGroupAddon align="inline-end">
+                                    <InputGroupButton
+                                        size="icon-xs"
+                                        onClick={() =>
+                                            setShowPassword((prev) => !prev)
+                                        }
+                                    >
+                                        {showPassword ? <EyeOff /> : <Eye />}
+                                    </InputGroupButton>
+                                </InputGroupAddon>
+                            </InputGroup>
 
-                                {
-                                    errors?.email && (
-                                        <p className='text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2'>{errors.email}</p>
-                                    )
-                                }
-                            </div>
+                            {errors?.password && (
+                                <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    {errors.password}
+                                </p>
+                            )}
                         </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="username">Username</Label>
-                            <div className="relative">
-                                <Input
-                                    id="username"
-                                    name="username"
-                                    type="text"
-                                    placeholder="John Doe"
-                                    aria-invalid={!!errors?.username}
-                                    defaultValue={state.values.username ?? ''}
-                                    onChange={() => handleRemoveErrors('username')}
-                                />
-
-                                {
-                                    errors?.username && (
-                                        <p className='text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2'>{errors.username}</p>
-                                    )
-                                }
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
-                            <div className="relative">
-                                <InputGroup>
-                                    <InputGroupInput
-                                        id="password"
-                                        name="password"
-                                        type={showPassword ? "text" : "password"}
-                                        aria-invalid={!!errors?.password}
-                                        defaultValue={state.values.password ?? ''}
-                                        onChange={() => handleRemoveErrors('password')}
-                                    />
-                                    <InputGroupAddon align='inline-end'>
-                                        <InputGroupButton size='icon-xs' onClick={() => setShowPassword((prev) => !prev)}>
-                                            {showPassword ? (
-                                                <EyeOff />
-                                            ) : (
-                                                <Eye />
-                                            )}
-                                        </InputGroupButton>
-                                    </InputGroupAddon>
-                                </InputGroup>
-
-                                {
-                                    errors?.password && (
-                                        <p className='text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2'>{errors.password}</p>
-                                    )
-                                }
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                                Password must be at least 8 characters long and include at least one uppercase letter and one number.
-                            </p>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">Confirm Password</Label>
-                            <div className="relative">
-                                <InputGroup>
-                                    <InputGroupInput
-                                        id="confirmPassword"
-                                        name='confirmPassword'
-                                        type={showConfirmedPassword ? "text" : "password"}
-                                        aria-invalid={!!errors?.confirmPassword}
-                                        onChange={() => handleRemoveErrors('confirmPassword')}
-                                    />
-                                    <InputGroupAddon align='inline-end'>
-                                        <InputGroupButton size='icon-xs' onClick={() => setShowConfirmedPassword((prev) => !prev)}>
-                                            {showConfirmedPassword ? (
-                                                <EyeOff />
-                                            ) : (
-                                                <Eye />
-                                            )}
-                                        </InputGroupButton>
-                                    </InputGroupAddon>
-                                </InputGroup>
-
-                                {
-                                    errors?.confirmPassword && (
-                                        <p className='text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2'>{errors.confirmPassword}</p>
-                                    )
-                                }
-                            </div>
-                        </div>
-
-                    <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
-                        <p>
-                            {!state.api.success && state.api.message}
+                        <p className="text-xs text-muted-foreground">
+                            Password must be at least 8 characters long and
+                            include at least one uppercase letter and one
+                            number.
                         </p>
                     </div>
 
+                    <div className="space-y-2">
+                        <Label htmlFor="confirmPassword">
+                            Confirm Password
+                        </Label>
+                        <div className="relative">
+                            <InputGroup>
+                                <InputGroupInput
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    type={
+                                        showConfirmedPassword
+                                            ? 'text'
+                                            : 'password'
+                                    }
+                                    aria-invalid={!!errors?.confirmPassword}
+                                    onChange={() =>
+                                        handleRemoveErrors('confirmPassword')
+                                    }
+                                />
+                                <InputGroupAddon align="inline-end">
+                                    <InputGroupButton
+                                        size="icon-xs"
+                                        onClick={() =>
+                                            setShowConfirmedPassword(
+                                                (prev) => !prev
+                                            )
+                                        }
+                                    >
+                                        {showConfirmedPassword ? (
+                                            <EyeOff />
+                                        ) : (
+                                            <Eye />
+                                        )}
+                                    </InputGroupButton>
+                                </InputGroupAddon>
+                            </InputGroup>
 
+                            {errors?.confirmPassword && (
+                                <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    {errors.confirmPassword}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
+                        <p>{!state.api.success && state.api.message}</p>
+                    </div>
                 </CardContent>
 
                 <CardFooter className="flex flex-col gap-2">
-                    <Button disabled={isPending} type="submit" className="w-full">
+                    <Button
+                        disabled={isPending}
+                        type="submit"
+                        className="w-full"
+                    >
                         Sign Up
                     </Button>
 
@@ -200,17 +244,16 @@ const SignUpForm = () => {
                         Already have an account?
                         <Button
                             disabled={isPending}
-                            variant='link'
-                            onClick={() => router.push('/sign-in')}
+                            variant="link"
+                            onClick={() => router.push(ROUTES.SIGN_IN)}
                         >
                             Sign in
                         </Button>
                     </p>
                 </CardFooter>
             </form>
-
         </Card>
-    )
+    );
 };
 
 export default SignUpForm;
