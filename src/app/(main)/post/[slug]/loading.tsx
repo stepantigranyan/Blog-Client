@@ -1,4 +1,4 @@
-import PostInfoLoading from "@features/post/loadings/PostInfoLoading";
+import PostInfoLoading from '@features/post/loadings/PostInfoLoading';
 
 const PostInfoLoadingPage = () => <PostInfoLoading />;
 

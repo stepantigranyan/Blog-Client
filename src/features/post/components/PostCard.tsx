@@ -1,7 +1,7 @@
 'use client';
 
 import { FC } from 'react';
-import {useRouter, useSearchParams} from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import { PostCardAttributes } from '@features/post/types';
 
@@ -60,7 +60,9 @@ const PostCard: FC<PostCardAttributes> = ({
 
             <CardFooter className="border-t pt-4">
                 <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-medium">{author.username}</span>
+                    <span className="text-sm font-medium">
+                        {author.username}
+                    </span>
                 </div>
             </CardFooter>
         </Card>

@@ -19,9 +19,8 @@ import { Separator } from '@/components/ui/separator';
 
 import { ArrowLeft, Calendar, Clock, Pencil } from 'lucide-react';
 
-
-import {formatToLongDate, readingTimeMinutes} from "@features/post/utils";
-import {ROUTES} from "@config/routes";
+import { formatToLongDate, readingTimeMinutes } from '@features/post/utils';
+import { ROUTES } from '@config/routes';
 
 interface PostInfoProps {
     post: PostAttributes;
@@ -31,6 +30,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
     const router = useRouter();
     const pathname = usePathname();
 
+    console.log(post);
 
     const handleBack = () => {
         const prevPage = sessionStorage.getItem('prevPage');
@@ -46,7 +46,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
 
     return (
         <main className="mx-auto max-w-3xl">
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6">
                 <Button
                     className="cursor-pointer"
                     variant="ghost"
@@ -56,18 +56,6 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                     <ArrowLeft className="h-4 w-4" />
                     <span className="hidden sm:block">Back to Posts</span>
                 </Button>
-
-                <div className="flex items-center gap-1">
-                    <Button
-                        className="cursor-pointer"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => router.push(`${pathname}/edit`)}
-                    >
-                        <Pencil className="h-4 w-4" />
-                        <span className="hidden sm:block">Edit Post</span>
-                    </Button>
-                </div>
             </div>
 
             <Card>

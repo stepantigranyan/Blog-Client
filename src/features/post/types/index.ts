@@ -1,4 +1,4 @@
-import {ApiResponse} from "@/types";
+import { ApiResponse } from '@/types';
 
 export interface PostsSearchParams {
     page?: string;
@@ -34,4 +34,13 @@ export interface AllPostsAttributes {
     count: number;
 }
 
-export type AllPostsResponse =  ApiResponse<AllPostsAttributes, never>;
+export type AllPostsResponse = ApiResponse<AllPostsAttributes, never>;
+export type OnePostResponse = ApiResponse<PostAttributes, never>;
+
+export interface PostCreationAttributes {
+    title: string;
+    description: string;
+    content: string;
+}
+
+export type PostCreationAttributesErrors = Partial<PostCreationAttributes>

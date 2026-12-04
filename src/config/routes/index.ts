@@ -9,4 +9,7 @@ export const ROUTES = {
     // Auth
     SIGN_IN: '/sign-in',
     SIGN_UP: '/sign-up',
+
+    //Account
+    MY_ACCOUNT: '/account/me',
 } as const;

@@ -1,4 +1,4 @@
-export interface ApiResponse<TData, TErrors> {
+export interface ApiResponse<TData = any, TErrors = any> {
     status: number;
     message: string;
     success: boolean;

@@ -1,20 +1,17 @@
-import { FC } from "react";
+import {FC, Suspense} from 'react';
 
-import {api} from "@/http";
-
-import PostInfo from "@features/post/components/PostInfo";
+import PostIfoPage from "@features/post/pages/PostIfoPage";
 
 interface OnePostParams {
-    params: Promise< { slug: string }>;
+    params: Promise<{ slug: string }>;
 }
 
 const OnePostPage: FC<OnePostParams> = async ({ params }) => {
     const { slug } = await params;
-    const post = await api.get(`/post/${slug}`);
 
     return (
-        <PostInfo post={post.data.data}/>
-    )
+        <PostIfoPage slug={slug}/>
+    );
 };
 
 export default OnePostPage;

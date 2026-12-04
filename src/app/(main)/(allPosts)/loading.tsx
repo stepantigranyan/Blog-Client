@@ -1,4 +1,4 @@
-import PostsListLoading from "@features/post/loadings/PostsListLoading";
+import PostsListLoading from '@features/post/loadings/PostsListLoading';
 
 const PostsListPageLoading = () => <PostsListLoading />;
 

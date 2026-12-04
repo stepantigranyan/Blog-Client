@@ -1,5 +1,3 @@
-import 'dotenv/config';
-
 import axios, { InternalAxiosRequestConfig } from 'axios';
 
 import { ApiResponse } from '@/types';

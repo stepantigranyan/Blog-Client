@@ -1,4 +1,4 @@
-import PostCardLoading from "@features/post/loadings/PostCardLoading";
+import PostCardLoading from '@features/post/loadings/PostCardLoading';
 
 const PostsListLoading = () => {
     return (
