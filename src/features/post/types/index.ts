@@ -36,6 +36,8 @@ export interface AllPostsAttributes {
 
 export type AllPostsResponse = ApiResponse<AllPostsAttributes, never>;
 export type OnePostResponse = ApiResponse<PostAttributes, never>;
+export type MyPostsResponse = ApiResponse<PostAttributes[], never>;
+export type DeletedPostResponse = ApiResponse<never, never>;
 
 export interface PostCreationAttributes {
     title: string;

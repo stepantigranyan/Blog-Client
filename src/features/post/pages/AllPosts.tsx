@@ -5,6 +5,7 @@ import PostPagination from '@features/post/pagination/PostPagination';
 
 import { PostsSearchParams } from '@features/post/types';
 import { getAllPosts } from '@features/post/services';
+import AllPostsEmpty from "@features/post/empty/AllPostsEmpty";
 
 interface AllPostsProps {
     searchParams: Promise<PostsSearchParams>;
@@ -19,12 +20,21 @@ const AllPosts: FC<AllPostsProps> = async ({ searchParams }) => {
     }
 
     const { data, page, limit, sort } = response;
-    const allPages = Math.ceil(data.data.count / limit);
+
+    if (data.data?.rows.length === 0) {
+        return <AllPostsEmpty />
+    }
+
+    const allPages = Math.ceil(data.data!.count / limit);
 
     return (
         <div className="flex flex-col items-center gap-y-5">
-            <PostsList data={data.data.rows} />
-            <PostPagination allPages={allPages} currentPage={page} />
+            <PostsList data={data.data!.rows} />
+            {
+                allPages > 1 && (
+                    <PostPagination allPages={allPages} currentPage={page} />
+                )
+            }
         </div>
     );
 };

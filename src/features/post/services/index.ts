@@ -1,6 +1,12 @@
 import { api } from '@/http';
-import {AllPostsResponse, OnePostResponse, PostCreationAttributes, PostsSearchParams} from '@features/post/types';
-import {isAxiosError} from "axios";
+import {
+    AllPostsResponse, DeletedPostResponse,
+    MyPostsResponse,
+    OnePostResponse,
+    PostCreationAttributes,
+    PostsSearchParams
+} from '@features/post/types';
+import { isAxiosError } from "axios";
 
 export interface CreatePostAttributes {
     values: PostCreationAttributes;
@@ -51,9 +57,7 @@ export const createPost = async (prevState: CreatePostAttributes, form: FormData
     const rawData = { title, description, content };
 
     try {
-        const response = await api.post<OnePostResponse>('/post', {
-            data: rawData,
-        }, {
+        const response = await api.post<OnePostResponse>('/post', rawData, {
             withCredentials: true,
         });
 
@@ -78,5 +82,65 @@ export const createPost = async (prevState: CreatePostAttributes, form: FormData
                 message: 'Internal Server Error',
             },
         } as CreatePostAttributes;
+    }
+}
+
+export const editPost = async (prevState: CreatePostAttributes, form: FormData, id: string) => {
+    const title = form.get('title') as string;
+    const description = form.get('description') as string;
+    const content = form.get('content') as string;
+
+    const rawData = { title, description, content };
+
+    try {
+        const response = await api.put<OnePostResponse>(`/post/${id}`, rawData, {
+            withCredentials: true,
+        });
+
+        return {
+            values: {},
+            api: response.data,
+        } as CreatePostAttributes;
+
+    } catch(error) {
+        if (isAxiosError<OnePostResponse>(error) && error.response?.data) {
+            return {
+                values: rawData,
+                api: error.response.data,
+            } as CreatePostAttributes;
+        }
+
+        return {
+            values: rawData,
+            api: {
+                success: false,
+                status: 500,
+                message: 'Internal Server Error',
+            },
+        } as CreatePostAttributes;
+    }
+}
+
+export const getMyPosts = async () => {
+    const response = await api.get<MyPostsResponse>('/post/my');
+
+    return response.data;
+}
+
+export const deletePost = async (id: string) => {
+    try {
+        const response = await api.delete<DeletedPostResponse>(`/post/${id}`);
+
+        return response
+    } catch (error) {
+        if (isAxiosError<DeletedPostResponse>(error)) {
+            return error.response!;
+        }
+
+        return {
+            success: false,
+            status: 500,
+            message: 'Internal Server Error',
+        }
     }
 }

@@ -1,4 +1,8 @@
-export const formatToLongDate = (isoString: string, locale = 'en-US') => {
+export const formatToLongDate = (isoString?: string, locale = 'en-US') => {
+    if (!isoString) {
+        return '';
+    }
+
     const date = Date.parse(isoString);
 
     return new Intl.DateTimeFormat(locale, {

@@ -51,7 +51,7 @@ api.interceptors.response.use(
 
             try {
                 const { data } = await axios.post<AuthAttributes>(
-                    `${BASE_URL}/user/refresh`,
+                    `${BASE_URL}/auth/refresh`,
                     {},
                     { withCredentials: true }
                 );

@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             try {
                 setLoading(true);
                 const { data } = await api.post<{ data: AuthResponse }>(
-                    '/user/refresh',
+                    '/auth/refresh',
                     {},
                     { withCredentials: true }
                 );

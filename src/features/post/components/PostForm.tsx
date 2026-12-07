@@ -9,8 +9,6 @@ import {
     useEffect, useLayoutEffect,
     useState,
 } from 'react';
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,23 +24,35 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import {createPost, CreatePostAttributes} from "@features/post/services";
-import {ROUTES} from "@config/routes";
-import {SignUpErrorAttributes} from "@features/auth/types";
-import {PostCreationAttributesErrors} from "@features/post/types";
+import { createPost, editPost, CreatePostAttributes} from "@features/post/services";
+import { ROUTES } from "@config/routes";
+import {PostCreationAttributes, PostCreationAttributesErrors} from "@features/post/types";
 
-const initialState = {
-    values: {},
-    api: {}
-} as CreatePostAttributes;
+
 
 const RESET = 'RESET'
 
-const PostForm = () => {
+interface PostFormProps {
+    initialData?: PostCreationAttributes;
+    id: string;
+}
+
+const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
+    const initialState = {
+        values: initialData ? initialData : {},
+        api: {}
+    } as CreatePostAttributes;
+
+    const isCreating = !initialData;
+
     const router = useRouter();
     const [state, formAction, isPending] = useActionState<CreatePostAttributes, FormData | typeof RESET>((prevState, payload: FormData | typeof RESET) => {
         if (payload === RESET) {
             return initialState;
+        }
+
+        if (initialData) {
+            return editPost(prevState, payload, id)
         }
 
         return createPost(prevState, payload);
@@ -87,11 +97,16 @@ const PostForm = () => {
                 <CardHeader>
                     <CardTitle>
                         <h2 className="text-lg font-bold">
-                            Create New Post
+                            {
+                                isCreating ? 'Create New Post' : 'Edit Post'
+                            }
+
                         </h2>
                     </CardTitle>
                     <CardDescription>
-                        Fill out the fields below to publish a new post.
+                        {
+                            isCreating ? 'Fill out the fields below to publish a new post.' : ''
+                        }
                     </CardDescription>
                 </CardHeader>
 
@@ -152,17 +167,12 @@ const PostForm = () => {
 
                     <CardFooter className="flex justify-between md:justify-end md:gap-2 mt-4">
                         <Button
-                            variant="ghost"
+                            onClick={() => router.back()}
+                            variant="secondary"
                             disabled={isPending}
                             type="reset"
                         >
-                            {/*<Link*/}
-                            {/*    href={*/}
-                            {/*        postId ? ROUTES.GET_POST(slug) : ROUTES.MAIN*/}
-                            {/*    }*/}
-                            {/*>*/}
-                            {/*    Cancel*/}
-                            {/*</Link>*/}
+                            Cancel
                         </Button>
                         <Button
                             type="submit"
@@ -170,7 +180,7 @@ const PostForm = () => {
                             disabled={isPending}
                         >
                             {isPending
-                                ? 'Saving...' : 'Publish Post'}
+                                ? 'Saving...' : isCreating ? 'Publish Post' : 'Save Changes'}
                         </Button>
                     </CardFooter>
                 </form>

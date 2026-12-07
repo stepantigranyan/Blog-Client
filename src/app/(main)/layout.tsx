@@ -6,12 +6,8 @@ const MainLayout = ({ children }: LayoutProps<'/'>) => {
     return (
         <>
             <AuthProvider>
-                <header className="absolute top-0 left-0 w-full shadow-sm">
-                    <Wrapper>
-                        <Header />
-                    </Wrapper>
-                </header>
-                <main className="mt-20">
+                <Header />
+                <main className="my-20">
                     <Wrapper>{children}</Wrapper>
                 </main>
             </AuthProvider>

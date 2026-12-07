@@ -34,29 +34,8 @@ export const signUp = async (
 
     const rawData = { email, username, password, confirmPassword };
 
-    if (password !== confirmPassword) {
-        const err: SignUpStateAttributes = {
-            values: rawData,
-            api: {
-                status: 400,
-                success: false,
-                message:
-                    'Registration failed. Please fix the highlighted fields.',
-                errors: {
-                    confirmPassword: 'Passwords dont match',
-                },
-            },
-        };
-
-        return err;
-    }
-
     try {
-        const response = await api.post<SignUpResponse>('/user/registration', {
-            email,
-            username,
-            password,
-        });
+        const response = await api.post<SignUpResponse>('/auth/registration', rawData);
 
         const setCookieHeader = response.headers['set-cookie'];
 
@@ -112,7 +91,7 @@ export const signIn = async (
     const rawData = { email, password };
 
     try {
-        const response = await api.post<SignInResponse>('/user/login', rawData);
+        const response = await api.post<SignInResponse>('/auth/login', rawData);
 
         const setCookieHeader = response.headers['set-cookie'];
 
