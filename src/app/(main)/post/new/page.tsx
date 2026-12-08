@@ -1,9 +1,7 @@
-import PostForm from "@features/post/components/PostForm";
+import PostForm from '@features/post/components/PostForm';
 
 const NewPostPage = () => {
-    return (
-        <PostForm />
-    )
+    return <PostForm />;
 };
 
 export default NewPostPage;

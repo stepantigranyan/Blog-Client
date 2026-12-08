@@ -75,81 +75,88 @@ const SignInForm = () => {
     }, []);
 
     return (
-        <Card className="w-full max-w-md mx-auto">
-            <CardHeader className="space-y-1">
-                <CardTitle className="text-2xl font-bold tracking-tight">
-                    Sign in to your account
-                </CardTitle>
-                <CardDescription>
-                    Use your credentials below to continue.
-                </CardDescription>
-            </CardHeader>
+        <div className='flex flex-col items-center gap-y-5'>
 
-            <form action={formAction}>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <div>
-                            <Input
-                                id="email"
-                                name="email"
-                                type="email"
-                                defaultValue={state.values.email ?? ''}
-                            />
-                        </div>
-                    </div>
+            <Card className="w-full max-w-md mx-auto">
+                <CardHeader className="space-y-1">
+                    <CardTitle className="text-2xl font-bold tracking-tight">
+                        Sign in to your account
+                    </CardTitle>
+                    <CardDescription>
+                        Use your credentials below to continue.
+                    </CardDescription>
+                </CardHeader>
 
-                    <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
-                        <div>
-                            <InputGroup>
-                                <InputGroupInput
-                                    id="password"
-                                    name="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    defaultValue={state.values.password ?? ''}
+                <form action={formAction}>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email</Label>
+                            <div>
+                                <Input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    defaultValue={state.values.email ?? ''}
                                 />
-                                <InputGroupAddon align="inline-end">
-                                    <InputGroupButton
-                                        size="icon-xs"
-                                        onClick={() =>
-                                            setShowPassword((prev) => !prev)
-                                        }
-                                    >
-                                        {showPassword ? <EyeOff /> : <Eye />}
-                                    </InputGroupButton>
-                                </InputGroupAddon>
-                            </InputGroup>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
-                        <p>{!state.api.success && state.api.message}</p>
-                    </div>
-                </CardContent>
+                        <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <div>
+                                <InputGroup>
+                                    <InputGroupInput
+                                        id="password"
+                                        name="password"
+                                        type={showPassword ? 'text' : 'password'}
+                                        defaultValue={state.values.password ?? ''}
+                                    />
+                                    <InputGroupAddon align="inline-end">
+                                        <InputGroupButton
+                                            size="icon-xs"
+                                            onClick={() =>
+                                                setShowPassword((prev) => !prev)
+                                            }
+                                        >
+                                            {showPassword ? <EyeOff /> : <Eye />}
+                                        </InputGroupButton>
+                                    </InputGroupAddon>
+                                </InputGroup>
+                            </div>
+                        </div>
 
-                <CardFooter className="flex flex-col gap-2">
-                    <Button
-                        disabled={isPending}
-                        type="submit"
-                        className="w-full"
-                    >
-                        Sign In
-                    </Button>
+                        <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
+                            <p>{!state.api.success && state.api.message}</p>
+                        </div>
+                    </CardContent>
 
-                    <p className="text-center text-sm text-muted-foreground">
-                        Don&#39;t have an account?
+                    <CardFooter className="flex flex-col gap-2">
                         <Button
                             disabled={isPending}
-                            variant="link"
-                            onClick={() => router.push(ROUTES.SIGN_UP)}
+                            type="submit"
+                            className="w-full"
                         >
-                            Sign up
+                            Sign In
                         </Button>
-                    </p>
-                </CardFooter>
-            </form>
-        </Card>
+
+                        <p className="text-center text-sm text-muted-foreground">
+                            Don&#39;t have an account?
+                            <Button
+                                disabled={isPending}
+                                variant="link"
+                                onClick={() => router.push(ROUTES.SIGN_UP)}
+                            >
+                                Sign up
+                            </Button>
+                        </p>
+                    </CardFooter>
+                </form>
+            </Card>
+
+            <div className='text-sm'>
+                <Button variant='link' onClick={() => router.replace(ROUTES.LANDING_PAGE)}>Continue as Guest</Button>
+            </div>
+        </div>
     );
 };
 

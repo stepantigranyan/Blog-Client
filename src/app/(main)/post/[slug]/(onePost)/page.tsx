@@ -1,6 +1,6 @@
-import {FC, Suspense} from 'react';
+import { FC, Suspense } from 'react';
 
-import PostIfoPage from "@features/post/pages/PostIfoPage";
+import PostIfoPage from '@features/post/pages/PostIfoPage';
 
 interface OnePostParams {
     params: Promise<{ slug: string }>;
@@ -9,9 +9,7 @@ interface OnePostParams {
 const OnePostPage: FC<OnePostParams> = async ({ params }) => {
     const { slug } = await params;
 
-    return (
-        <PostIfoPage slug={slug}/>
-    );
+    return <PostIfoPage slug={slug} />;
 };
 
 export default OnePostPage;

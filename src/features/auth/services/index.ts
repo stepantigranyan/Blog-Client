@@ -35,7 +35,10 @@ export const signUp = async (
     const rawData = { email, username, password, confirmPassword };
 
     try {
-        const response = await api.post<SignUpResponse>('/auth/registration', rawData);
+        const response = await api.post<SignUpResponse>(
+            '/auth/registration',
+            rawData
+        );
 
         const setCookieHeader = response.headers['set-cookie'];
 
@@ -50,7 +53,7 @@ export const signUp = async (
 
                 cookieStore.set('refreshToken', tokenValue, {
                     httpOnly: true,
-                    maxAge: 60 * 30,
+                    maxAge: 60 * 60 * 24 * 30,
                 });
             }
         }
@@ -106,7 +109,7 @@ export const signIn = async (
 
                 cookieStore.set('refreshToken', tokenValue, {
                     httpOnly: true,
-                    maxAge: 60 * 30,
+                    maxAge: 60 * 60 * 24 * 30,
                 });
             }
         }

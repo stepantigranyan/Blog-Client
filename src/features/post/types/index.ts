@@ -4,6 +4,7 @@ export interface PostsSearchParams {
     page?: string;
     limit?: number;
     sort?: string;
+    content?: string;
 }
 
 export interface PostAttributes {
@@ -45,4 +46,4 @@ export interface PostCreationAttributes {
     content: string;
 }
 
-export type PostCreationAttributesErrors = Partial<PostCreationAttributes>
+export type PostCreationAttributesErrors = Partial<PostCreationAttributes>;

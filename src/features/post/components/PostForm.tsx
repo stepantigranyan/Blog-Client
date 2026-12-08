@@ -6,7 +6,8 @@ import {
     FC,
     startTransition,
     useActionState,
-    useEffect, useLayoutEffect,
+    useEffect,
+    useLayoutEffect,
     useState,
 } from 'react';
 
@@ -24,42 +25,51 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { createPost, editPost, CreatePostAttributes} from "@features/post/services";
-import { ROUTES } from "@config/routes";
-import {PostCreationAttributes, PostCreationAttributesErrors} from "@features/post/types";
+import {
+    createPost,
+    editPost,
+    CreatePostAttributes,
+} from '@features/post/services';
+import { ROUTES } from '@config/routes';
+import {
+    PostCreationAttributes,
+    PostCreationAttributesErrors,
+} from '@features/post/types';
 
-
-
-const RESET = 'RESET'
+const RESET = 'RESET';
 
 interface PostFormProps {
     initialData?: PostCreationAttributes;
-    id: string;
+    id?: string;
 }
 
 const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
     const initialState = {
         values: initialData ? initialData : {},
-        api: {}
+        api: {},
     } as CreatePostAttributes;
 
     const isCreating = !initialData;
 
     const router = useRouter();
-    const [state, formAction, isPending] = useActionState<CreatePostAttributes, FormData | typeof RESET>((prevState, payload: FormData | typeof RESET) => {
+    const [state, formAction, isPending] = useActionState<
+        CreatePostAttributes,
+        FormData | typeof RESET
+    >((prevState, payload: FormData | typeof RESET) => {
         if (payload === RESET) {
             return initialState;
         }
 
-        if (initialData) {
-            return editPost(prevState, payload, id)
+        if (id) {
+            return editPost(prevState, payload, id);
         }
 
         return createPost(prevState, payload);
     }, initialState);
 
-    const [errors, setErrors] = useState<PostCreationAttributesErrors | null>(null);
-
+    const [errors, setErrors] = useState<PostCreationAttributesErrors | null>(
+        null
+    );
 
     const resetForm = () => {
         startTransition(() => {
@@ -85,7 +95,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
         const newErrors = { ...errors };
 
         for (const id of ids) {
-            newErrors[id] = undefined;
+            newErrors[id as keyof typeof newErrors] = undefined;
         }
 
         setErrors(newErrors);
@@ -97,16 +107,13 @@ const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
                 <CardHeader>
                     <CardTitle>
                         <h2 className="text-lg font-bold">
-                            {
-                                isCreating ? 'Create New Post' : 'Edit Post'
-                            }
-
+                            {isCreating ? 'Create New Post' : 'Edit Post'}
                         </h2>
                     </CardTitle>
                     <CardDescription>
-                        {
-                            isCreating ? 'Fill out the fields below to publish a new post.' : ''
-                        }
+                        {isCreating
+                            ? 'Fill out the fields below to publish a new post.'
+                            : ''}
                     </CardDescription>
                 </CardHeader>
 
@@ -132,7 +139,9 @@ const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
                         <div className="space-y-2">
                             <Label htmlFor="description">Description</Label>
                             <Textarea
-                                onChange={() => handleRemoveErrors('description')}
+                                onChange={() =>
+                                    handleRemoveErrors('description')
+                                }
                                 id="description"
                                 name="description"
                                 placeholder="Brief summary"
@@ -180,7 +189,10 @@ const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
                             disabled={isPending}
                         >
                             {isPending
-                                ? 'Saving...' : isCreating ? 'Publish Post' : 'Save Changes'}
+                                ? 'Saving...'
+                                : isCreating
+                                  ? 'Publish Post'
+                                  : 'Save Changes'}
                         </Button>
                     </CardFooter>
                 </form>

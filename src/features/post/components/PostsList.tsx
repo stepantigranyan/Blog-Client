@@ -1,7 +1,5 @@
 import { FC } from 'react';
 
-import { getAllPosts } from '@features/post/services';
-
 import PostCard from '@features/post/components/PostCard';
 import { PostAttributes } from '@features/post/types';
 

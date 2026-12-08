@@ -3,30 +3,32 @@
 import { useRouter } from 'next/navigation';
 
 import {
-    Dialog, DialogClose,
+    Dialog,
+    DialogClose,
     DialogContent,
-    DialogDescription, DialogFooter,
+    DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger
-} from "@/components/ui/dialog"
+    DialogTrigger,
+} from '@/components/ui/dialog';
 
-import { Button } from "@components/ui/button"
-import { Trash } from "lucide-react"
-import {FC,  useState} from "react";
+import { Button } from '@components/ui/button';
+import { Trash } from 'lucide-react';
+import { FC, useState } from 'react';
 
 interface PostDeleteDialogProps {
     id: string;
     onDelete: (id: string) => void;
 }
 
-const PostDeleteDialog: FC<PostDeleteDialogProps> = ({id, onDelete}) => {
+const PostDeleteDialog: FC<PostDeleteDialogProps> = ({ id, onDelete }) => {
     const [open, setOpen] = useState<boolean>(false);
 
     const handleDelete = () => {
         setOpen(false);
-        onDelete(id)
-    }
+        onDelete(id);
+    };
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -47,15 +49,21 @@ const PostDeleteDialog: FC<PostDeleteDialogProps> = ({id, onDelete}) => {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                            <DialogClose
-                                render={<Button variant="outline">Cancel</Button>}
-                            ></DialogClose>
-                            <Button variant="destructive" type='submit' onClick={handleDelete}>Delete</Button>
+                        <DialogClose
+                            render={<Button variant="outline">Cancel</Button>}
+                        ></DialogClose>
+                        <Button
+                            variant="destructive"
+                            type="submit"
+                            onClick={handleDelete}
+                        >
+                            Delete
+                        </Button>
                     </DialogFooter>
                 </div>
             </DialogContent>
         </Dialog>
-    )
+    );
 };
 
 export default PostDeleteDialog;

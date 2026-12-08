@@ -27,7 +27,7 @@ export const proxy = (req: NextRequest) => {
 
         const url = req.nextUrl.clone();
 
-        const allowedQueryParams: string[] = ['page', 'limit', 'sort'];
+        const allowedQueryParams: string[] = ['page', 'limit', 'sort', 'content'];
         const removedKeys: string[] = [];
 
         const searchParams = url.searchParams;
@@ -78,5 +78,5 @@ export const proxy = (req: NextRequest) => {
 };
 
 export const config = {
-    matcher: ['/sign-in', '/sign-up', '/', "/account/me"],
+    matcher: ['/sign-in', '/sign-up', '/', '/account/me', '/post/:id/edit'],
 };

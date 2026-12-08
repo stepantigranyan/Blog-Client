@@ -1,9 +1,16 @@
-import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@components/ui/card";
-import {Separator} from "@components/ui/separator";
-import {Label} from "@components/ui/label";
-import {Input} from "@components/ui/input";
-import {Button} from "@components/ui/button";
-import {useAuth} from "@/context/auth.context";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@components/ui/card';
+import { Separator } from '@components/ui/separator';
+import { Label } from '@components/ui/label';
+import { Input } from '@components/ui/input';
+import { Button } from '@components/ui/button';
+import { useAuth } from '@/context/auth.context';
 
 const EditProfile = () => {
     const { user } = useAuth();
@@ -13,8 +20,7 @@ const EditProfile = () => {
             <CardHeader>
                 <CardTitle>Public Profile</CardTitle>
                 <CardDescription>
-                    This information will be displayed publicly on
-                    your profile.
+                    This information will be displayed publicly on your profile.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -23,10 +29,7 @@ const EditProfile = () => {
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                         <Label htmlFor="firstName">Username</Label>
-                        <Input
-                            id="firstName"
-                            defaultValue={user?.username}
-                        />
+                        <Input id="firstName" defaultValue={user?.username} />
                     </div>
 
                     <div className="space-y-2">
@@ -44,7 +47,7 @@ const EditProfile = () => {
                 <Button>Save Changes</Button>
             </CardFooter>
         </Card>
-    )
+    );
 };
 
 export default EditProfile;

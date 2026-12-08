@@ -1,5 +1,3 @@
-const AllPostsEmpty = () => (
-    <></>
-);
+const AllPostsEmpty = () => <></>;
 
 export default AllPostsEmpty;

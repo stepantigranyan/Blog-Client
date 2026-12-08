@@ -3,10 +3,10 @@
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import MyPosts from "@features/post/components/MyPosts";
-import Profile from "@features/user/components/Profile";
-import EditProfile from "@features/user/components/EditProfile";
-import Security from "@features/user/components/Security";
+import MyPosts from '@features/post/components/MyPosts';
+import Profile from '@features/user/components/Profile';
+import EditProfile from '@features/user/components/EditProfile';
+import Security from '@features/user/components/Security';
 
 const MyAccount = () => {
     return (

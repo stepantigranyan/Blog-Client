@@ -43,13 +43,11 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
 
     return (
         <main className="mx-auto max-w-3xl">
-            <div className="mb-6">
-
-            </div>
+            <div className="mb-6"></div>
 
             <Card>
                 <CardHeader className="space-y-4">
-                    <div className=' flex items-center justify-between'>
+                    <div className=" flex items-center justify-between">
                         <div>
                             <Button
                                 className="cursor-pointer"
@@ -58,20 +56,22 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                                 onClick={() => handleBack()}
                             >
                                 <ArrowLeft className="h-4 w-4" />
-                                <span className="hidden sm:block">Back to Posts</span>
+                                <span className="hidden sm:block">
+                                    Back to Posts
+                                </span>
                             </Button>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="secondary">Article</Badge>
                             <span className="flex items-center text-xs text-muted-foreground">
-                            <Calendar className="mr-1 h-3.5 w-3.5" />
+                                <Calendar className="mr-1 h-3.5 w-3.5" />
                                 {formatToLongDate(post.createdAt)}
-                        </span>
+                            </span>
                             <span className="flex items-center text-xs text-muted-foreground">
-                            <Clock className="mr-1 h-3.5 w-3.5" />
+                                <Clock className="mr-1 h-3.5 w-3.5" />
                                 {readingTimeMinutes(post.content)} min read
-                        </span>
+                            </span>
                         </div>
                     </div>
 

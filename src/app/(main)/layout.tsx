@@ -6,10 +6,12 @@ const MainLayout = ({ children }: LayoutProps<'/'>) => {
     return (
         <>
             <AuthProvider>
-                <Header />
-                <main className="my-20">
-                    <Wrapper>{children}</Wrapper>
-                </main>
+                <div className='flex flex-col'>
+                    <Header />
+                    <main className="flex-1 my-10 md:my-20">
+                        <Wrapper>{children}</Wrapper>
+                    </main>
+                </div>
             </AuthProvider>
         </>
     );
