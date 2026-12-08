@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 
 const PostCardLoading = () => {
     return (
-        <Card className="min-h-75 flex flex-col max-w-md p-3">
+        <Card className="h-full flex flex-col max-w-md p-3">
             <div className="h-full flex flex-col justify-between">
                 <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -13,7 +13,7 @@ const PostCardLoading = () => {
                     <Skeleton className="h-10 w-full" />
                 </div>
 
-                <div className="my-4">
+                <div className="my-2">
                     <Skeleton className="h-25 w-full" />
                 </div>
             </div>

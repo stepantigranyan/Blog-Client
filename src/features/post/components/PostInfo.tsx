@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 
 import { PostAttributes } from '@/features/post/types';
@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
-import { ArrowLeft, Calendar, Clock, Pencil } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
 import { formatToLongDate, readingTimeMinutes } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
@@ -53,7 +53,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                                 className="cursor-pointer"
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleBack()}
+                                onClick={handleBack}
                             >
                                 <ArrowLeft className="h-4 w-4" />
                                 <span className="hidden sm:block">

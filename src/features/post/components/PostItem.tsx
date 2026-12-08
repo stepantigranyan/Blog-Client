@@ -49,6 +49,7 @@ const PostItem: FC<PostItemProps> = ({
             </ItemContent>
             <ItemActions>
                 <Button
+                    className='cursor-pointer'
                     onClick={() => router.push(ROUTES.EDIT_POST_PAGE(slug))}
                     size="icon"
                     variant="outline"

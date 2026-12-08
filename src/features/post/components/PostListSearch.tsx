@@ -8,15 +8,21 @@ import {Button} from "@components/ui/button";
 
 import { Search, X } from "lucide-react";
 
+import {debounce} from "@/lib/utils";
+
 const PostListSearch = () => {
     const searchParams = useSearchParams();
-    const content = searchParams.get('content');
-
     const pathname = usePathname();
+
+    const content = searchParams.get('content');
 
     const [search, setSearch] = useState<string>(content || '');
     const router = useRouter();
 
+    const debouncedPush = useMemo(
+        () => debounce((url: string) => router.replace(url), 1000),
+        [router]
+    );
 
     const handleSearch = (event: SubmitEvent) => {
         event.preventDefault();
@@ -31,6 +37,7 @@ const PostListSearch = () => {
     const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
         const { value } = event.currentTarget;
         setSearch(value);
+        debouncedPush(`${pathname}${value && value.trim().length !== 0 ? `?content=${value}` : ''}`)
     };
 
     const handleReset = () => {

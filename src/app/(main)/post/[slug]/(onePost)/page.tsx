@@ -1,4 +1,4 @@
-import { FC, Suspense } from 'react';
+import { FC } from 'react';
 
 import PostIfoPage from '@features/post/pages/PostIfoPage';
 

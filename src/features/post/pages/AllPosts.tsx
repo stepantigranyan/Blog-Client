@@ -6,6 +6,7 @@ import PostPagination from '@features/post/pagination/PostPagination';
 import { PostsSearchParams } from '@features/post/types';
 import { getAllPosts } from '@features/post/services';
 import AllPostsEmpty from '@features/post/empty/AllPostsEmpty';
+import {notFound} from "next/navigation";
 
 interface AllPostsProps {
     searchParams: Promise<PostsSearchParams>;
@@ -16,13 +17,13 @@ const AllPosts: FC<AllPostsProps> = async ({ searchParams }) => {
     const response = await getAllPosts(query);
 
     if (!response) {
-        return <>Error</>;
+        notFound();
     }
 
-    const { data, page, limit, sort } = response;
+    const { data, page, limit } = response;
 
     if (data.data?.rows.length === 0) {
-        return <AllPostsEmpty />;
+        return <AllPostsEmpty content={query.content ?? ''}/>;
     }
 
     const allPages = Math.ceil(data.data!.count / limit);

@@ -34,7 +34,7 @@ const PostDeleteDialog: FC<PostDeleteDialogProps> = ({ id, onDelete }) => {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
                 render={
-                    <Button variant="destructive" size="icon">
+                    <Button className='cursor-pointer' variant="destructive" size="icon">
                         <Trash className="size-5" />
                     </Button>
                 }

@@ -27,10 +27,10 @@ const MyAccount = () => {
 
             <Tabs defaultValue="posts" className="space-y-6">
                 <TabsList className="grid w-full grid-cols-4 sm:w-[400px]">
-                    <TabsTrigger value="posts">Posts</TabsTrigger>
-                    <TabsTrigger value="profile">Profile</TabsTrigger>
-                    <TabsTrigger value="edit">Edit</TabsTrigger>
-                    <TabsTrigger value="security">Security</TabsTrigger>
+                    <TabsTrigger value="posts" className='cursor-pointer'>Posts</TabsTrigger>
+                    <TabsTrigger value="profile" className='cursor-pointer'>Profile</TabsTrigger>
+                    <TabsTrigger value="edit" className='cursor-pointer'>Edit</TabsTrigger>
+                    <TabsTrigger value="security" className='cursor-pointer'>Security</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="posts">

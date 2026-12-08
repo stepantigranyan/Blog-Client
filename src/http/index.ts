@@ -38,14 +38,27 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+api.interceptors.request.use((config) => {
+    const token = getAccessToken();
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    } else {
+        delete config.headers.Authorization;
+    }
+
+    return config;
+});
+
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config as CustomAxiosRequestConfig;
+
         if (
             error.response?.status === 401 &&
             originalRequest &&
-            !originalRequest._retry
+            !originalRequest._retry &&
+            !originalRequest.url?.includes('/auth/refresh')
         ) {
             originalRequest._retry = true;
 
@@ -56,20 +69,17 @@ api.interceptors.response.use(
                     { withCredentials: true }
                 );
 
-                api.defaults.headers.common['Authorization'] =
-                    `Bearer ${data.data!.tokens.accessToken}`;
-                originalRequest.headers.Authorization = `Bearer ${data.data!.tokens.accessToken}`;
+                const newToken = data.data!.tokens.accessToken;
 
-                setAccessToken(data.data!.tokens.accessToken);
+                api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+                originalRequest.headers.Authorization = `Bearer ${newToken}`;
+                setAccessToken(newToken);
+
                 return api(originalRequest);
             } catch (refreshError) {
+                setAccessToken(null);
                 delete api.defaults.headers.common['Authorization'];
-                if (
-                    typeof window !== 'undefined' &&
-                    window.location.pathname !== ROUTES.LANDING_PAGE
-                ) {
-                    window.location.href = ROUTES.LANDING_PAGE;
-                }
+                return Promise.reject(refreshError);
             }
         }
 

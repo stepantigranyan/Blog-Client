@@ -11,7 +11,8 @@ import {
 
 import { isAxiosError } from 'axios';
 import { setAccessToken } from '@/http';
-import { cookies } from 'next/headers';
+
+import {cookies} from "next/headers";
 
 export interface SignUpStateAttributes {
     values: SignUpAttributes;
@@ -49,10 +50,15 @@ export const signUp = async (
             );
 
             if (refreshCookieStr) {
-                const tokenValue = refreshCookieStr.split(';')[0].split('=')[1];
+                const tokenValue = refreshCookieStr
+                    .split(';')[0]
+                    .slice('refreshToken='.length);
 
                 cookieStore.set('refreshToken', tokenValue, {
                     httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'lax',
+                    path: '/',
                     maxAge: 60 * 60 * 24 * 30,
                 });
             }
@@ -105,10 +111,15 @@ export const signIn = async (
             );
 
             if (refreshCookieStr) {
-                const tokenValue = refreshCookieStr.split(';')[0].split('=')[1];
+                const tokenValue = refreshCookieStr
+                    .split(';')[0]
+                    .slice('refreshToken='.length);
 
                 cookieStore.set('refreshToken', tokenValue, {
                     httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'lax',
+                    path: '/',
                     maxAge: 60 * 60 * 24 * 30,
                 });
             }
@@ -139,3 +150,36 @@ export const signIn = async (
         } as SignInStateAttributes;
     }
 };
+
+export const logout = async () => {
+    const cookieStore = await cookies();
+    const refreshToken = cookieStore.get('refreshToken')?.value;
+
+    try {
+        if (refreshToken) {
+            await api.post(
+                '/auth/logout',
+                {},
+                {
+                    headers: {
+                        Cookie: `refreshToken=${refreshToken}`,
+                    },
+                }
+            );
+        }
+
+        cookieStore.delete({
+            name: 'refreshToken',
+            path: '/',
+        });
+
+        return { success: true };
+    } catch {
+        cookieStore.delete({
+            name: 'refreshToken',
+            path: '/',
+        });
+
+        return { success: false };
+    }
+}

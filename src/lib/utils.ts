@@ -1,9 +1,18 @@
-import { ReadonlyURLSearchParams } from 'next/navigation';
-
 export { cn } from 'cn';
 
-export function getQueryObject<T>(
-    searchParams: ReadonlyURLSearchParams | URLSearchParams
-) {
-    return Object.fromEntries(searchParams.entries()) as T;
-}
+export const debounce = <T extends (...args: any) => any>(
+    fn: T,
+    delay: number
+): ((...args: Parameters<T>) => void) => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    return (...args: Parameters<T>): void => {
+        if (timeoutId) {
+            clearTimeout(timeoutId);
+        }
+
+        timeoutId = setTimeout(() => {
+            fn(...args);
+        }, delay);
+    };
+};
