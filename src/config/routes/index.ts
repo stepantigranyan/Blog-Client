@@ -2,9 +2,7 @@ export const ROUTES = {
     LANDING_PAGE: '/',
 
     // Post
-    NEW_POST_PAGE: '/post/new',
     ONE_POST_PAGE: (slug: string) => `/post/${slug}`,
-    EDIT_POST_PAGE: (slug: string) => `/post/${slug}/edit`,
 
     // Auth
     SIGN_IN: '/sign-in',
@@ -12,4 +10,7 @@ export const ROUTES = {
 
     //Account
     MY_ACCOUNT: '/account/me',
+    NEW_POST_PAGE: '/account/me/new-post',
+    EDIT_POST_PAGE: (slug: string) => `/account/me/edit-post/${slug}`,
+    EDIT_NO_ACCESS: '/account/me/edit-post/no-access',
 } as const;

@@ -5,18 +5,12 @@ const GUEST_ROUTES = ['/sign-in', '/sign-up'];
 const ALLOWED_QUERY_PARAMS = new Set(['page', 'limit', 'sort', 'content']);
 
 function isAuthRoute(pathname: string): boolean {
-    return (
-        pathname === '/post/new' ||
-        pathname.startsWith('/account/me') ||
-        /^\/post\/[^/]+\/edit$/.test(pathname)
-    );
+    return pathname.startsWith('/account/me');
 }
 
 export const proxy = (req: NextRequest) => {
     const { pathname } = req.nextUrl;
     const token = req.cookies.get('refreshToken');
-
-    console.log(req.url, req.nextUrl.pathname);
 
     if (token) {
         if (GUEST_ROUTES.some((route) => pathname.startsWith(route))) {
@@ -68,12 +62,5 @@ export const proxy = (req: NextRequest) => {
 };
 
 export const config = {
-    matcher: [
-        '/sign-in',
-        '/sign-up',
-        '/',
-        '/account/me',
-        '/post/new',
-        '/post/:slug/edit',
-    ],
+    matcher: ['/sign-in', '/sign-up', '/', '/account/me/:path*'],
 };

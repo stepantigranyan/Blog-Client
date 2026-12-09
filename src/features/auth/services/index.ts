@@ -12,7 +12,7 @@ import {
 import { isAxiosError } from 'axios';
 import { setAccessToken } from '@/http';
 
-import {cookies} from "next/headers";
+import { cookies } from 'next/headers';
 
 export interface SignUpStateAttributes {
     values: SignUpAttributes;
@@ -182,4 +182,4 @@ export const logout = async () => {
 
         return { success: false };
     }
-}
+};

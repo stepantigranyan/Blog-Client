@@ -21,6 +21,8 @@ export interface PostAttributes {
         username: string;
     };
 
+    userId: string;
+
     createdAt: string;
     updatedAt: string;
 }

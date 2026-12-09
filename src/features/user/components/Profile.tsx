@@ -1,4 +1,4 @@
-import {useRouter} from "next/navigation";
+import { useRouter } from 'next/navigation';
 
 import { Separator } from '@components/ui/separator';
 import {
@@ -15,8 +15,8 @@ import { CalendarDays, Mail, User } from 'lucide-react';
 
 import { formatToLongDate } from '@features/post/utils';
 import { useAuth } from '@/context/auth.context';
-import {logout} from "@features/auth/services";
-import {ROUTES} from "@config/routes";
+import { logout } from '@features/auth/services';
+import { ROUTES } from '@config/routes';
 
 const Profile = () => {
     const { user } = useAuth();
@@ -25,7 +25,7 @@ const Profile = () => {
     const handleLogout = async () => {
         await logout();
         router.push(ROUTES.SIGN_IN);
-    }
+    };
 
     return (
         <Card>
@@ -68,7 +68,13 @@ const Profile = () => {
             </CardContent>
 
             <CardFooter className="flex justify-end gap-2 border-t pt-6">
-                <Button variant="default" className='cursor-pointer' onClick={handleLogout}>Log Out</Button>
+                <Button
+                    variant="default"
+                    className="cursor-pointer"
+                    onClick={handleLogout}
+                >
+                    Log Out
+                </Button>
             </CardFooter>
         </Card>
     );

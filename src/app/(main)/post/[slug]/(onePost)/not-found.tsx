@@ -1,6 +1,6 @@
 'use client';
 
-import NotFoundPost from "@features/post/notFound";
+import NotFoundPost from '@features/post/notFound';
 
 const NotFoundPostPage = () => <NotFoundPost />;
 

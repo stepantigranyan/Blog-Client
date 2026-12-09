@@ -39,9 +39,6 @@ export const getAllPosts = async (query: PostsSearchParams) => {
             sort,
         };
     } catch (error) {
-
-        console.error(error);
-
         return null;
     }
 };
@@ -96,7 +93,7 @@ export const createPost = async (
 export const editPost = async (
     prevState: CreatePostAttributes,
     form: FormData,
-    id: string
+    slug: string
 ) => {
     const title = form.get('title') as string;
     const description = form.get('description') as string;
@@ -106,7 +103,7 @@ export const editPost = async (
 
     try {
         const response = await api.put<OnePostResponse>(
-            `/post/${id}`,
+            `/post/${slug}`,
             rawData,
             {
                 withCredentials: true,
@@ -138,15 +135,12 @@ export const editPost = async (
 
 export const getMyPosts = async () => {
     const response = await api.get<MyPostsResponse>('/post/my');
-
     return response.data;
 };
 
-export const deletePost = async (id: string) => {
+export const deletePost = async (slug: string) => {
     try {
-        const response = await api.delete<DeletedPostResponse>(`/post/${id}`);
-
-        return response;
+        return await api.delete<DeletedPostResponse>(`/post/${slug}`);
     } catch (error) {
         if (isAxiosError<DeletedPostResponse>(error)) {
             return error.response!;

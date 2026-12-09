@@ -3,7 +3,7 @@ import { FC } from 'react';
 import PostInfo from '@features/post/components/PostInfo';
 import { getOnePost } from '@features/post/services';
 
-import {notFound} from "next/navigation";
+import { notFound } from 'next/navigation';
 
 interface PostInfoPageProps {
     slug: string;

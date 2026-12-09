@@ -24,7 +24,6 @@ interface PostItemProps {
     updatedAt: string;
     createdAt: string;
     slug: string;
-    id: string;
     onDelete: (id: string) => void;
 }
 
@@ -33,7 +32,6 @@ const PostItem: FC<PostItemProps> = ({
     updatedAt,
     createdAt,
     slug,
-    id,
     onDelete,
 }) => {
     const router = useRouter();
@@ -49,7 +47,7 @@ const PostItem: FC<PostItemProps> = ({
             </ItemContent>
             <ItemActions>
                 <Button
-                    className='cursor-pointer'
+                    className="cursor-pointer"
                     onClick={() => router.push(ROUTES.EDIT_POST_PAGE(slug))}
                     size="icon"
                     variant="outline"
@@ -57,7 +55,7 @@ const PostItem: FC<PostItemProps> = ({
                 >
                     <Pen />
                 </Button>
-                <PostDeleteDialog id={id} onDelete={onDelete} />
+                <PostDeleteDialog slug={slug} onDelete={onDelete} />
             </ItemActions>
         </Item>
     );

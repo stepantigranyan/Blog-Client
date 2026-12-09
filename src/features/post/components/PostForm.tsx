@@ -40,10 +40,10 @@ const RESET = 'RESET';
 
 interface PostFormProps {
     initialData?: PostCreationAttributes;
-    id?: string;
+    slug?: string;
 }
 
-const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
+const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
     const initialState = {
         values: initialData ? initialData : {},
         api: {},
@@ -60,8 +60,8 @@ const PostForm: FC<PostFormProps> = ({ initialData, id }) => {
             return initialState;
         }
 
-        if (id) {
-            return editPost(prevState, payload, id);
+        if (slug) {
+            return editPost(prevState, payload, slug);
         }
 
         return createPost(prevState, payload);

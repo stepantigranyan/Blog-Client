@@ -71,7 +71,8 @@ api.interceptors.response.use(
 
                 const newToken = data.data!.tokens.accessToken;
 
-                api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+                api.defaults.headers.common['Authorization'] =
+                    `Bearer ${newToken}`;
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
                 setAccessToken(newToken);
 

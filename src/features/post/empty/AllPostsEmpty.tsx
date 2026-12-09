@@ -1,10 +1,16 @@
-import {FC} from "react";
-import {Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty";
+import { FC } from 'react';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 
-import {SearchX} from "lucide-react";
+import { SearchX } from 'lucide-react';
 
 interface AllPostsEmptyProps {
-    content: string
+    content: string;
 }
 
 const AllPostsEmpty: FC<AllPostsEmptyProps> = ({ content }) => (
@@ -18,10 +24,10 @@ const AllPostsEmpty: FC<AllPostsEmptyProps> = ({ content }) => (
                 <EmptyDescription>
                     {content ? (
                         <>
-                            We couldn&apos;t find any articles matching{" "}
+                            We couldn&apos;t find any articles matching{' '}
                             <span className="font-medium text-foreground">
-                &ldquo;{content}&rdquo;
-              </span>
+                                &ldquo;{content}&rdquo;
+                            </span>
                             . Try adjusting your search or filters.
                         </>
                     ) : (

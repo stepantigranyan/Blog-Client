@@ -75,8 +75,7 @@ const SignInForm = () => {
     }, []);
 
     return (
-        <div className='flex flex-col items-center gap-y-5'>
-
+        <div className="flex flex-col items-center gap-y-5">
             <Card className="w-full max-w-md mx-auto">
                 <CardHeader className="space-y-1">
                     <CardTitle className="text-2xl font-bold tracking-tight">
@@ -108,8 +107,12 @@ const SignInForm = () => {
                                     <InputGroupInput
                                         id="password"
                                         name="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        defaultValue={state.values.password ?? ''}
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
+                                        defaultValue={
+                                            state.values.password ?? ''
+                                        }
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
@@ -118,7 +121,11 @@ const SignInForm = () => {
                                                 setShowPassword((prev) => !prev)
                                             }
                                         >
-                                            {showPassword ? <EyeOff /> : <Eye />}
+                                            {showPassword ? (
+                                                <EyeOff />
+                                            ) : (
+                                                <Eye />
+                                            )}
                                         </InputGroupButton>
                                     </InputGroupAddon>
                                 </InputGroup>
@@ -153,8 +160,13 @@ const SignInForm = () => {
                 </form>
             </Card>
 
-            <div className='text-sm'>
-                <Button variant='link' onClick={() => router.replace(ROUTES.LANDING_PAGE)}>Continue as Guest</Button>
+            <div className="text-sm">
+                <Button
+                    variant="link"
+                    onClick={() => router.replace(ROUTES.LANDING_PAGE)}
+                >
+                    Continue as Guest
+                </Button>
             </div>
         </div>
     );

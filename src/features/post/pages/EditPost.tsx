@@ -1,30 +1,33 @@
+'use client';
+
 import { FC } from 'react';
+
+import { useAuth } from '@/context/auth.context';
 
 import PostForm from '@features/post/components/PostForm';
 
-import { getOnePost } from '@features/post/services';
-import {notFound} from "next/navigation";
+import { PostAttributes, PostCreationAttributes } from '@features/post/types';
+import NoEditAccessPost from '@features/post/noAccess/NoAccessEditPost';
 
 interface PostInfoPageProps {
+    editingData: PostAttributes;
     slug: string;
 }
 
-const EditPost: FC<PostInfoPageProps> = async ({ slug }) => {
-    const data = await getOnePost(slug);
+const EditPost: FC<PostInfoPageProps> = ({ editingData, slug }) => {
+    const { user } = useAuth();
 
-    if (!data) {
-        notFound()
+    if (!user || user.id !== editingData.userId) {
+        return <NoEditAccessPost />;
     }
 
     const rows = {
-        title: data.title,
-        description: data.description,
-        content: data.content,
-    };
+        title: editingData.title,
+        description: editingData.description,
+        content: editingData.content,
+    } as PostCreationAttributes;
 
-    return (
-        <PostForm initialData={rows} id={data.id} />
-    );
+    return <PostForm initialData={rows} slug={slug} />;
 };
 
 export default EditPost;

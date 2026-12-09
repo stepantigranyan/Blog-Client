@@ -88,14 +88,15 @@ const SignUpForm = () => {
     };
 
     return (
-        <div className='flex flex-col items-center gap-y-5'>
+        <div className="flex flex-col items-center gap-y-5">
             <Card className="w-full max-w-md mx-auto">
                 <CardHeader className="space-y-1">
                     <CardTitle className="text-2xl font-bold tracking-tight">
                         Create an account
                     </CardTitle>
                     <CardDescription>
-                        Enter your email and password below to create your account.
+                        Enter your email and password below to create your
+                        account.
                     </CardDescription>
                 </CardHeader>
 
@@ -132,7 +133,9 @@ const SignUpForm = () => {
                                     placeholder="John Doe"
                                     aria-invalid={!!errors?.username}
                                     defaultValue={state.values.username ?? ''}
-                                    onChange={() => handleRemoveErrors('username')}
+                                    onChange={() =>
+                                        handleRemoveErrors('username')
+                                    }
                                 />
 
                                 {errors?.username && (
@@ -150,9 +153,13 @@ const SignUpForm = () => {
                                     <InputGroupInput
                                         id="password"
                                         name="password"
-                                        type={showPassword ? 'text' : 'password'}
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
                                         aria-invalid={!!errors?.password}
-                                        defaultValue={state.values.password ?? ''}
+                                        defaultValue={
+                                            state.values.password ?? ''
+                                        }
                                         onChange={() =>
                                             handleRemoveErrors('password')
                                         }
@@ -164,7 +171,11 @@ const SignUpForm = () => {
                                                 setShowPassword((prev) => !prev)
                                             }
                                         >
-                                            {showPassword ? <EyeOff /> : <Eye />}
+                                            {showPassword ? (
+                                                <EyeOff />
+                                            ) : (
+                                                <Eye />
+                                            )}
                                         </InputGroupButton>
                                     </InputGroupAddon>
                                 </InputGroup>
@@ -198,7 +209,9 @@ const SignUpForm = () => {
                                         }
                                         aria-invalid={!!errors?.confirmPassword}
                                         onChange={() =>
-                                            handleRemoveErrors('confirmPassword')
+                                            handleRemoveErrors(
+                                                'confirmPassword'
+                                            )
                                         }
                                     />
                                     <InputGroupAddon align="inline-end">
@@ -255,8 +268,13 @@ const SignUpForm = () => {
                 </form>
             </Card>
 
-            <div className='text-sm'>
-                <Button variant='link' onClick={() => router.replace(ROUTES.LANDING_PAGE)}>Continue as Guest</Button>
+            <div className="text-sm">
+                <Button
+                    variant="link"
+                    onClick={() => router.replace(ROUTES.LANDING_PAGE)}
+                >
+                    Continue as Guest
+                </Button>
             </div>
         </div>
     );

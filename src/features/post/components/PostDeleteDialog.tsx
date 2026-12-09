@@ -18,23 +18,27 @@ import { Trash } from 'lucide-react';
 import { FC, useState } from 'react';
 
 interface PostDeleteDialogProps {
-    id: string;
-    onDelete: (id: string) => void;
+    slug: string;
+    onDelete: (slug: string) => void;
 }
 
-const PostDeleteDialog: FC<PostDeleteDialogProps> = ({ id, onDelete }) => {
+const PostDeleteDialog: FC<PostDeleteDialogProps> = ({ slug, onDelete }) => {
     const [open, setOpen] = useState<boolean>(false);
 
     const handleDelete = () => {
         setOpen(false);
-        onDelete(id);
+        onDelete(slug);
     };
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
                 render={
-                    <Button className='cursor-pointer' variant="destructive" size="icon">
+                    <Button
+                        className="cursor-pointer"
+                        variant="destructive"
+                        size="icon"
+                    >
                         <Trash className="size-5" />
                     </Button>
                 }

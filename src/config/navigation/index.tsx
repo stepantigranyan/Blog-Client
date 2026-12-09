@@ -22,7 +22,7 @@ export const navItems: NavItem[] = [
                     href={ROUTES.LANDING_PAGE}
                     className="h-full inline-flex gap-x-2 items-center justify-center px-3"
                 >
-                    <span className='hidden md:block'>All Posts</span>
+                    <span className="hidden md:block">All Posts</span>
                     <AlignRight size={20} />
                 </Link>
             </span>
@@ -36,8 +36,8 @@ export const navItems: NavItem[] = [
                     href={ROUTES.NEW_POST_PAGE}
                     className="h-full inline-flex gap-x-2 items-center justify-center px-3"
                 >
-                    <span className='hidden md:block'>New Posts</span>
-                    <PlusCircle size={20}/>
+                    <span className="hidden md:block">New Posts</span>
+                    <PlusCircle size={20} />
                 </Link>
             </span>
         ),
@@ -50,8 +50,8 @@ export const navItems: NavItem[] = [
                     href={ROUTES.MY_ACCOUNT}
                     className="h-full inline-flex gap-x-2 items-center justify-center px-3"
                 >
-                    <span className='hidden md:block'>Account</span>
-                    <UserCircle size={20}/>
+                    <span className="hidden md:block">Account</span>
+                    <UserCircle size={20} />
                 </Link>
             </span>
         ),
@@ -66,7 +66,7 @@ export const navItems: NavItem[] = [
                     onClick={() => redirect(ROUTES.SIGN_IN)}
                 >
                     <LogIn />
-                    <span className='hidden md:block'>Sign In</span>
+                    <span className="hidden md:block">Sign In</span>
                 </Button>
             </span>
         ),

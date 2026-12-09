@@ -1,14 +1,19 @@
 'use client';
 
 import { ChangeEvent, SubmitEvent, useMemo, useState } from 'react';
-import {usePathname, useRouter, useSearchParams} from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@/components/ui/input-group"
-import {Button} from "@components/ui/button";
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupButton,
+    InputGroupInput,
+} from '@/components/ui/input-group';
+import { Button } from '@components/ui/button';
 
-import { Search, X } from "lucide-react";
+import { Search, X } from 'lucide-react';
 
-import {debounce} from "@/lib/utils";
+import { debounce } from '@/lib/utils';
 
 const PostListSearch = () => {
     const searchParams = useSearchParams();
@@ -37,7 +42,9 @@ const PostListSearch = () => {
     const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
         const { value } = event.currentTarget;
         setSearch(value);
-        debouncedPush(`${pathname}${value && value.trim().length !== 0 ? `?content=${value}` : ''}`)
+        debouncedPush(
+            `${pathname}${value && value.trim().length !== 0 ? `?content=${value}` : ''}`
+        );
     };
 
     const handleReset = () => {
@@ -85,7 +92,7 @@ const PostListSearch = () => {
                 </InputGroup>
             </form>
         </div>
-    )
-}
+    );
+};
 
 export default PostListSearch;
