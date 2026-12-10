@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import {SORT_VARIANTS} from "@/lib/consts";
 
 const GUEST_ROUTES = ['/sign-in', '/sign-up'];
 const ALLOWED_QUERY_PARAMS = new Set(['page', 'limit', 'sort', 'content']);
@@ -43,7 +44,7 @@ export const proxy = (req: NextRequest) => {
                 continue;
             }
 
-            if (key === 'sort' && value !== 'ASC' && value !== 'DESC') {
+            if (key === 'sort' && !SORT_VARIANTS.includes(value)) {
                 redirected = true;
                 continue;
             }

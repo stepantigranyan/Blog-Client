@@ -16,7 +16,7 @@ import {
 
 import { CalendarIcon } from 'lucide-react';
 
-import { formatToLongDate } from '@features/post/utils';
+import { timeAgo } from '@features/post/utils';
 
 import { ROUTES } from '@config/routes';
 
@@ -41,7 +41,7 @@ const PostCard: FC<PostCardAttributes> = ({
                 <CardHeader className="space-y-2">
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <CalendarIcon className="size-3.5" />
-                        <span>{formatToLongDate(createdAt)}</span>
+                        <span>Published {timeAgo(createdAt)}</span>
                     </div>
                     <CardTitle
                         onClick={handleShowInfo}
