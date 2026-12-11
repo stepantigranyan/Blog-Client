@@ -29,7 +29,7 @@ export interface PostAttributes {
 
 export type PostCardAttributes = Omit<
     PostAttributes,
-    'id' | 'updatedAt' | 'content'
+    'id' | 'updatedAt' | 'content' | 'userId'
 >;
 
 export interface AllPostsAttributes {

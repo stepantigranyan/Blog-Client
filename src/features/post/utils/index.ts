@@ -17,7 +17,10 @@ export const readingTimeMinutes = (str: string) =>
     Math.ceil(str.trim().split(/\s+/).length / 200);
 
 export const timeAgo = (timestamp: number | string | Date) => {
-    const pastMs = typeof timestamp === 'number' ? timestamp : new Date(timestamp).getTime();
+    const pastMs =
+        typeof timestamp === 'number'
+            ? timestamp
+            : new Date(timestamp).getTime();
     const diffInSeconds = Math.floor((Date.now() - pastMs) / 1000);
     if (diffInSeconds < 5) return 'just now';
 
@@ -41,4 +44,4 @@ export const timeAgo = (timestamp: number | string | Date) => {
     }
 
     return 'just now';
-}
+};

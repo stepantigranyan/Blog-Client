@@ -106,6 +106,7 @@ const SignUpForm = () => {
                             <Label htmlFor="email">Email</Label>
                             <div className=" relative">
                                 <Input
+                                    disabled={isPending}
                                     id="email"
                                     name="email"
                                     type="email"
@@ -127,6 +128,7 @@ const SignUpForm = () => {
                             <Label htmlFor="username">Username</Label>
                             <div className="relative">
                                 <Input
+                                    disabled={isPending}
                                     id="username"
                                     name="username"
                                     type="text"
@@ -151,6 +153,7 @@ const SignUpForm = () => {
                             <div className="relative">
                                 <InputGroup>
                                     <InputGroupInput
+                                        disabled={isPending}
                                         id="password"
                                         name="password"
                                         type={
@@ -166,6 +169,7 @@ const SignUpForm = () => {
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
+                                            disabled={isPending}
                                             size="icon-xs"
                                             onClick={() =>
                                                 setShowPassword((prev) => !prev)
@@ -200,6 +204,7 @@ const SignUpForm = () => {
                             <div className="relative">
                                 <InputGroup>
                                     <InputGroupInput
+                                        disabled={isPending}
                                         id="confirmPassword"
                                         name="confirmPassword"
                                         type={
@@ -216,6 +221,7 @@ const SignUpForm = () => {
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
+                                            disabled={isPending}
                                             size="icon-xs"
                                             onClick={() =>
                                                 setShowConfirmedPassword(
@@ -270,6 +276,7 @@ const SignUpForm = () => {
 
             <div className="text-sm">
                 <Button
+                    disabled={isPending}
                     variant="link"
                     onClick={() => router.replace(ROUTES.LANDING_PAGE)}
                 >

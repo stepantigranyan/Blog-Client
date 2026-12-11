@@ -92,6 +92,7 @@ const SignInForm = () => {
                             <Label htmlFor="email">Email</Label>
                             <div>
                                 <Input
+                                    disabled={isPending}
                                     id="email"
                                     name="email"
                                     type="email"
@@ -105,6 +106,7 @@ const SignInForm = () => {
                             <div>
                                 <InputGroup>
                                     <InputGroupInput
+                                        disabled={isPending}
                                         id="password"
                                         name="password"
                                         type={
@@ -162,6 +164,7 @@ const SignInForm = () => {
 
             <div className="text-sm">
                 <Button
+                    disabled={isPending}
                     variant="link"
                     onClick={() => router.replace(ROUTES.LANDING_PAGE)}
                 >

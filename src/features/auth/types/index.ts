@@ -33,4 +33,4 @@ export interface SignInAttributes {
 }
 
 export type SignInErrorAttributes = Partial<SignInAttributes>;
-export type SignInResponse = ApiResponse<AuthResponse, SignInAttributes>;
+export type SignInResponse = ApiResponse<AuthResponse, SignInErrorAttributes>;

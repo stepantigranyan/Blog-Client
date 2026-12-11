@@ -19,6 +19,7 @@ interface AuthContextAttributes {
     login: (user: UserAttributes) => void;
     visibility: Visibility[];
     loading: boolean;
+    editUsername: (name: string) => void;
 }
 
 const AuthContext = createContext<AuthContextAttributes | null>(null);
@@ -60,9 +61,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(user);
     };
 
+    const editUsername = (changeUsername: string) => {
+        setUser((prev) => ({ ...prev!, username: changeUsername }));
+    };
+
     return (
         <AuthContext.Provider
-            value={{ user, logout, login, visibility: visibility, loading }}
+            value={{
+                user,
+                logout,
+                login,
+                visibility: visibility,
+                loading,
+                editUsername,
+            }}
         >
             {children}
         </AuthContext.Provider>
