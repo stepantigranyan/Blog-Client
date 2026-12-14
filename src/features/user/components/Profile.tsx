@@ -17,6 +17,7 @@ import { formatToLongDate } from '@features/post/utils';
 import { useAuth } from '@/context/auth.context';
 import { logout } from '@features/auth/services';
 import { ROUTES } from '@config/routes';
+import {setAccessToken} from "@/http";
 
 const Profile = () => {
     const { user } = useAuth();
@@ -24,6 +25,7 @@ const Profile = () => {
 
     const handleLogout = async () => {
         await logout();
+        setAccessToken(null);
         router.push(ROUTES.SIGN_IN);
     };
 

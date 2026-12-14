@@ -1,12 +1,13 @@
 'use server';
 
-import { api } from '@/http';
+import { api, getAccessToken } from '@/http';
 import {
     ChangePasswordResponse,
     ChangeUsernameResponse,
     PasswordChangingAttributes,
     UsernameChangingAttributes,
-} from '@features/user/types';
+}
+from '@features/user/types';
 
 export interface ChangeUsernameAttributes {
     values: UsernameChangingAttributes;
@@ -24,7 +25,7 @@ import { isAxiosError } from 'axios';
 export const changeUsername = async (
     prevState: ChangeUsernameAttributes,
     formData: FormData
-) => {
+): Promise<ChangeUsernameAttributes> => {
     const username = formData.get('username') as string;
     const rawData = { username };
 
@@ -32,14 +33,42 @@ export const changeUsername = async (
         const cookieStore = await cookies();
         const currentRefreshToken = cookieStore.get('refreshToken')?.value;
 
+        if (!currentRefreshToken) {
+            return {
+                values: rawData,
+                api: { success: false, status: 401, message: 'Unauthorized' },
+            } as ChangeUsernameAttributes;
+        }
+
+        const refreshResponse = await api.post(
+            '/auth/refresh',
+            {},
+            {
+                headers: {
+                    Cookie: `refreshToken=${currentRefreshToken}`,
+                },
+            }
+        );
+
+        const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;
+        const newRefreshToken = refreshResponse.data?.data?.tokens?.refreshToken;
+
+        if (newRefreshToken) {
+            cookieStore.set('refreshToken', newRefreshToken, {
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 60 * 60 * 24 * 30,
+            });
+        }
+
         const response = await api.put<ChangeUsernameResponse>(
-            `/user/username`,
+            '/user/username',
             rawData,
             {
                 headers: {
-                    ...(currentRefreshToken
-                        ? { Cookie: `refreshToken=${currentRefreshToken}` }
-                        : {}),
+                    Authorization: `Bearer ${newAccessToken}`,
+                    Cookie: `refreshToken=${newRefreshToken}`,
                 },
             }
         );
@@ -48,8 +77,8 @@ export const changeUsername = async (
         const setCookieList = Array.isArray(rawSetCookie)
             ? rawSetCookie
             : rawSetCookie
-              ? [rawSetCookie]
-              : [];
+                ? [rawSetCookie]
+                : [];
 
         const refreshCookieStr = setCookieList.find((c) =>
             c.trim().startsWith('refreshToken=')
@@ -62,22 +91,19 @@ export const changeUsername = async (
 
             cookieStore.set('refreshToken', tokenValue, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
                 path: '/',
                 maxAge: 60 * 60 * 24 * 30,
             });
         }
 
+
         return {
             values: rawData,
             api: response.data,
         } as ChangeUsernameAttributes;
     } catch (error) {
-        if (
-            isAxiosError<ChangeUsernameResponse>(error) &&
-            error.response?.data
-        ) {
+        if (isAxiosError<ChangeUsernameResponse>(error) && error.response?.data) {
             return {
                 values: rawData,
                 api: error.response.data,
@@ -107,6 +133,7 @@ export const changePassword = async (
 
     try {
         const cookieStore = await cookies();
+
         const currentRefreshToken = cookieStore.get('refreshToken')?.value;
 
         const response = await api.put<ChangePasswordResponse>(
@@ -114,6 +141,7 @@ export const changePassword = async (
             rawData,
             {
                 headers: {
+                    ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
                     ...(currentRefreshToken
                         ? { Cookie: `refreshToken=${currentRefreshToken}` }
                         : {}),

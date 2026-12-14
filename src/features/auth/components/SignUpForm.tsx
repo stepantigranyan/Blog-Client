@@ -33,6 +33,7 @@ import { Label } from '@/components/ui/label';
 
 import { Eye, EyeOff } from 'lucide-react';
 import { ROUTES } from '@config/routes';
+import {setAccessToken} from "@/http";
 
 const RESET = 'RESET';
 
@@ -65,6 +66,7 @@ const SignUpForm = () => {
 
     useEffect(() => {
         if (state.api.success) {
+            setAccessToken(state.api.data!.tokens.accessToken);
             router.replace(ROUTES.LANDING_PAGE);
         } else {
             setErrors(state.api.errors ?? null);
@@ -176,9 +178,9 @@ const SignUpForm = () => {
                                             }
                                         >
                                             {showPassword ? (
-                                                <EyeOff />
-                                            ) : (
                                                 <Eye />
+                                            ) : (
+                                                <EyeOff />
                                             )}
                                         </InputGroupButton>
                                     </InputGroupAddon>
@@ -230,9 +232,9 @@ const SignUpForm = () => {
                                             }
                                         >
                                             {showConfirmedPassword ? (
-                                                <EyeOff />
-                                            ) : (
                                                 <Eye />
+                                            ) : (
+                                                <EyeOff />
                                             )}
                                         </InputGroupButton>
                                     </InputGroupAddon>

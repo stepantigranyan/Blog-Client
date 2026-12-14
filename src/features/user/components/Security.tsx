@@ -50,8 +50,6 @@ const Security = () => {
         setErrors(newErrors);
     };
 
-    console.log(state)
-
     return (
         <>
             <Card>

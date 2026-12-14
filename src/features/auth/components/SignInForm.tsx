@@ -32,6 +32,7 @@ import { Button } from '@components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 
 import { ROUTES } from '@config/routes';
+import {setAccessToken} from "@/http";
 
 const RESET = 'RESET';
 
@@ -64,6 +65,7 @@ const SignInForm = () => {
 
     useEffect(() => {
         if (state.api.success) {
+            setAccessToken(state.api.data!.tokens.accessToken);
             router.replace(ROUTES.LANDING_PAGE);
         }
     }, [router, state]);
@@ -124,9 +126,9 @@ const SignInForm = () => {
                                             }
                                         >
                                             {showPassword ? (
-                                                <EyeOff />
-                                            ) : (
                                                 <Eye />
+                                            ) : (
+                                                <EyeOff />
                                             )}
                                         </InputGroupButton>
                                     </InputGroupAddon>

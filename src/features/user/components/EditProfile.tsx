@@ -1,3 +1,5 @@
+import { useActionState, useEffect, useState } from 'react';
+
 import {
     Card,
     CardContent,
@@ -6,17 +8,20 @@ import {
     CardHeader,
     CardTitle,
 } from '@components/ui/card';
+
 import { Separator } from '@components/ui/separator';
 import { Label } from '@components/ui/label';
 import { Input } from '@components/ui/input';
 import { Button } from '@components/ui/button';
+
 import { useAuth } from '@/context/auth.context';
-import { useActionState, useEffect, useState } from 'react';
+
 import {
     changeUsername,
     ChangeUsernameAttributes,
 } from '@features/user/services';
 import { ChangeUsernameErrorAttributes } from '@features/user/types';
+import {setAccessToken} from "@/http";
 
 const initialData = {
     values: {},
@@ -39,6 +44,7 @@ const EditProfile = () => {
 
     useEffect(() => {
         if (state.api.success) {
+            setAccessToken(state.api.data!.tokens.accessToken);
             editUsername(state.values.username);
         } else {
             setErrors(state.api.errors ?? null);

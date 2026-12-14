@@ -1,4 +1,5 @@
 import { api } from '@/http';
+
 import {
     AllPostsResponse,
     DeletedPostResponse,

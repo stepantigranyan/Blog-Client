@@ -4,19 +4,18 @@ import {
     ReactNode,
     useState,
     useEffect,
+    useRef,
     createContext,
     useContext,
 } from 'react';
 import { AuthResponse, UserAttributes } from '@features/auth/types';
 import { Visibility } from '@/types';
-
-import { setAccessToken } from '@/http';
-import { api } from '@/http';
+import { api, setAccessToken } from '@/http';
 
 interface AuthContextAttributes {
     user: UserAttributes | null;
     logout: () => void;
-    login: (user: UserAttributes) => void;
+    login: (user: UserAttributes, token?: string) => void;
     visibility: Visibility[];
     loading: boolean;
     editUsername: (name: string) => void;
@@ -26,13 +25,16 @@ const AuthContext = createContext<AuthContextAttributes | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<UserAttributes | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [visibility, setVisibility] = useState<Visibility[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [visibility, setVisibility] = useState<Visibility[]>(['all']);
+
+    const isFetched = useRef(false);
 
     useEffect(() => {
+        isFetched.current = true;
+
         const getUser = async () => {
             try {
-                setLoading(true);
                 const { data } = await api.post<{ data: AuthResponse }>(
                     '/auth/refresh',
                     {},
@@ -42,7 +44,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 setAccessToken(data.data.tokens.accessToken);
                 setUser(data.data.user);
                 setVisibility(['user', 'all']);
-            } catch (error) {
+            } catch {
+                setAccessToken(null);
                 setUser(null);
                 setVisibility(['guest', 'all']);
             } finally {
@@ -54,15 +57,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const logout = () => {
+        setAccessToken(null);
         setUser(null);
+        setVisibility(['guest', 'all']);
     };
 
-    const login = (user: UserAttributes | null) => {
-        setUser(user);
+    const login = (userData: UserAttributes, token?: string) => {
+        if (token) setAccessToken(token);
+        setUser(userData);
+        setVisibility(['user', 'all']);
     };
 
-    const editUsername = (changeUsername: string) => {
-        setUser((prev) => ({ ...prev!, username: changeUsername }));
+    const editUsername = (newUsername: string) => {
+        setUser((prev) => (prev ? { ...prev, username: newUsername } : null));
     };
 
     return (
@@ -71,7 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 user,
                 logout,
                 login,
-                visibility: visibility,
+                visibility,
                 loading,
                 editUsername,
             }}
@@ -82,11 +89,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export const useAuth = () => {
-    const data = useContext(AuthContext)!;
+    const data = useContext(AuthContext);
 
     if (!data) {
-        throw new Error('useAuth must be used within a AuthProvider');
+        throw new Error('useAuth must be used within an AuthProvider');
     }
 
-    return data!;
+    return data;
 };
