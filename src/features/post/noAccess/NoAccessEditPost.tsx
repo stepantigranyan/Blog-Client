@@ -40,7 +40,7 @@ const NoEditAccessPost = () => {
                 <CardFooter className="flex flex-col gap-2 sm:flex-row sm:justify-center">
                     <Button
                         variant="outline"
-                        onClick={() => router.push(ROUTES.LANDING_PAGE)}
+                        onClick={() => router.push(ROUTES.ALL_POSTS_PAGE)}
                         className="w-full sm:w-auto"
                     >
                         <ArrowLeft className="mr-2 h-4 w-4" />

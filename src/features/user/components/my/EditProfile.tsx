@@ -17,35 +17,33 @@ import { Button } from '@components/ui/button';
 import { useAuth } from '@/context/auth.context';
 
 import {
-    changeUsername,
-    ChangeUsernameAttributes,
+    changePublicInformation,
+    ChangePublicInformationAttributes,
 } from '@features/user/services';
-import { ChangeUsernameErrorAttributes } from '@features/user/types';
-import {setAccessToken} from "@/http";
+import { ChangingPublicInformationErrorAttributes } from '@features/user/types';
+import { setAccessToken } from '@/http';
 
 const initialData = {
     values: {},
     api: {},
-} as ChangeUsernameAttributes;
+} as ChangePublicInformationAttributes;
 
 const EditProfile = () => {
-    const { user, editUsername } = useAuth();
+    const { user, editPublicInfo } = useAuth();
 
     const [state, formAction, isPending] = useActionState<
-        ChangeUsernameAttributes,
+        ChangePublicInformationAttributes,
         FormData
-    >(changeUsername, initialData);
-    const [editedUsername, setEditedUsername] = useState<string | undefined>(
-        user?.username
-    );
-    const [errors, setErrors] = useState<ChangeUsernameErrorAttributes | null>(
-        null
-    );
+    >(changePublicInformation, initialData);
+    const [errors, setErrors] =
+        useState<ChangingPublicInformationErrorAttributes | null>(null);
 
     useEffect(() => {
         if (state.api.success) {
             setAccessToken(state.api.data!.tokens.accessToken);
-            editUsername(state.values.username);
+
+            const { username, firstName, lastName } = state.values;
+            editPublicInfo(username, firstName, lastName);
         } else {
             setErrors(state.api.errors ?? null);
         }
@@ -86,7 +84,6 @@ const EditProfile = () => {
                                         aria-invalid={!!errors?.username}
                                         onChange={(e) => {
                                             handleRemoveErrors('username');
-                                            setEditedUsername(e.target.value);
                                         }}
                                     />
                                     {errors?.username && (
@@ -98,17 +95,52 @@ const EditProfile = () => {
                             </div>
                         </div>
 
-                        <div className="space-y-2 mb-2 text-center text-destructive flex items-center justify-center">
-                            <p>{!state.api.success && state.api.message}</p>
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                            <div className="space-y-2 w-full">
+                                <Label htmlFor="firstName">First Name</Label>
+                                <div className="relative">
+                                    <Input
+                                        disabled={isPending}
+                                        id="firstName"
+                                        name="firstName"
+                                        defaultValue={user?.firstName}
+                                        aria-invalid={!!errors?.firstName}
+                                        onChange={(e) => {
+                                            handleRemoveErrors('firstName');
+                                        }}
+                                    />
+                                    {errors?.firstName && (
+                                        <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                            {errors.firstName}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="space-y-2 w-full">
+                                <Label htmlFor="lastName">Last Name</Label>
+                                <div className="relative">
+                                    <Input
+                                        disabled={isPending}
+                                        id="lastName"
+                                        name="lastName"
+                                        defaultValue={user?.lastName}
+                                        aria-invalid={!!errors?.lastName}
+                                        onChange={(e) => {
+                                            handleRemoveErrors('lastName');
+                                        }}
+                                    />
+                                    {errors?.lastName && (
+                                        <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                            {errors.lastName}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </CardContent>
                     <CardFooter className="flex justify-end border-t pt-6">
-                        <Button
-                            type="submit"
-                            disabled={
-                                editedUsername === user?.username || isPending
-                            }
-                        >
+                        <Button type="submit" disabled={isPending}>
                             Save Changes
                         </Button>
                     </CardFooter>

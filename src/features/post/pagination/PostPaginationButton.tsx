@@ -25,7 +25,7 @@ export const PostPaginationButton: FC<PostPaginationButtonProps> = ({
     searchParams.set('page', String(page));
 
     const handleChangePage = () => {
-        router.replace(`${ROUTES.LANDING_PAGE}?${searchParams}`);
+        router.replace(`${ROUTES.ALL_POSTS_PAGE}?${searchParams}`);
     };
 
     return (
@@ -56,7 +56,7 @@ export const PostPaginationArrows: FC<PostPaginationArrowsProps> = ({
     searchParams.set('page', String(page));
 
     const handleChangePage = () => {
-        router.replace(`${ROUTES.LANDING_PAGE}?${searchParams}`);
+        router.replace(`${ROUTES.ALL_POSTS_PAGE}?${searchParams}`);
     };
 
     if (type === 'next') {

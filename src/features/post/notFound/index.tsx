@@ -45,7 +45,7 @@ const NotFoundPost = () => {
             <CardFooter className="justify-center">
                 <Button
                     className="w-full sm:w-auto"
-                    onClick={() => router.push(ROUTES.LANDING_PAGE)}
+                    onClick={() => router.push(ROUTES.ALL_POSTS_PAGE)}
                 >
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to All Posts

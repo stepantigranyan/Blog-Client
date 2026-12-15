@@ -22,7 +22,7 @@ export const setAccessToken = (token: string | null) => {
 export const api = axios.create({
     baseURL: BASE_URL,
     withCredentials: true,
-    timeout: 5000,
+    timeout: 10000,
 });
 
 api.interceptors.request.use((config) => {
@@ -63,7 +63,8 @@ api.interceptors.response.use(
                         )
                         .then(({ data }) => {
                             const newToken = data.data?.tokens.accessToken;
-                            if (!newToken) throw new Error('No access token returned');
+                            if (!newToken)
+                                throw new Error('No access token returned');
                             setAccessToken(newToken);
                             return newToken;
                         })

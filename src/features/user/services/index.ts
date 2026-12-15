@@ -1,33 +1,60 @@
 'use server';
 
-import { api, getAccessToken } from '@/http';
+import { api } from '@/http';
 import {
-    ChangePasswordResponse,
-    ChangeUsernameResponse,
-    PasswordChangingAttributes,
-    UsernameChangingAttributes,
-}
-from '@features/user/types';
+    ChangeSecureInformationResponse,
+    ChangingPublicInformationResponseAttributes,
+    SecureInformationChangingAttributes,
+    PublicInformationChangingAttributes, PublicProfileResponse,
+} from '@features/user/types';
 
-export interface ChangeUsernameAttributes {
-    values: UsernameChangingAttributes;
-    api: ChangeUsernameResponse;
+import {
+    PublicInformationEditingShema,
+    PublicInformationInputErrors,
+} from '@features/user/shemas/publicInformation.editing.shema';
+import {
+    SecureInformationEditingShema,
+} from '@features/user/shemas/secureInformation.editing.shema';
+
+export interface ChangePublicInformationAttributes {
+    values: PublicInformationChangingAttributes;
+    api: ChangingPublicInformationResponseAttributes;
 }
 
-export interface ChangePasswordAttributes {
-    values: PasswordChangingAttributes;
-    api: ChangePasswordResponse;
+export interface ChangeSecureInformationAttributes {
+    values: SecureInformationChangingAttributes;
+    api: ChangeSecureInformationResponse;
 }
 
 import { cookies } from 'next/headers';
 import { isAxiosError } from 'axios';
+import { formatFieldErrors } from '@/lib/utils';
 
-export const changeUsername = async (
-    prevState: ChangeUsernameAttributes,
+export const changePublicInformation = async (
+    prevState: ChangePublicInformationAttributes,
     formData: FormData
-): Promise<ChangeUsernameAttributes> => {
-    const username = formData.get('username') as string;
-    const rawData = { username };
+): Promise<ChangePublicInformationAttributes> => {
+    const rawData = {
+        username: formData.get('username') as string,
+        firstName: formData.get('firstName') as string,
+        lastName: formData.get('lastName') as string,
+    };
+
+    const parsedData = PublicInformationEditingShema.safeParse(rawData);
+
+    if (!parsedData.success) {
+        const fieldError = formatFieldErrors(
+            parsedData.error
+        ) as PublicInformationInputErrors;
+        return {
+            values: rawData,
+            api: {
+                success: false,
+                status: 400,
+                errors: fieldError,
+            },
+        } as ChangePublicInformationAttributes;
+    }
 
     try {
         const cookieStore = await cookies();
@@ -37,7 +64,7 @@ export const changeUsername = async (
             return {
                 values: rawData,
                 api: { success: false, status: 401, message: 'Unauthorized' },
-            } as ChangeUsernameAttributes;
+            } as ChangePublicInformationAttributes;
         }
 
         const refreshResponse = await api.post(
@@ -51,7 +78,8 @@ export const changeUsername = async (
         );
 
         const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;
-        const newRefreshToken = refreshResponse.data?.data?.tokens?.refreshToken;
+        const newRefreshToken =
+            refreshResponse.data?.data?.tokens?.refreshToken;
 
         if (newRefreshToken) {
             cookieStore.set('refreshToken', newRefreshToken, {
@@ -62,23 +90,24 @@ export const changeUsername = async (
             });
         }
 
-        const response = await api.put<ChangeUsernameResponse>(
-            '/user/username',
-            rawData,
-            {
-                headers: {
-                    Authorization: `Bearer ${newAccessToken}`,
-                    Cookie: `refreshToken=${newRefreshToken}`,
-                },
-            }
-        );
+        const response =
+            await api.put<ChangingPublicInformationResponseAttributes>(
+                '/user/publicInfo',
+                rawData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${newAccessToken}`,
+                        Cookie: `refreshToken=${newRefreshToken}`,
+                    },
+                }
+            );
 
         const rawSetCookie = response.headers['set-cookie'];
         const setCookieList = Array.isArray(rawSetCookie)
             ? rawSetCookie
             : rawSetCookie
-                ? [rawSetCookie]
-                : [];
+              ? [rawSetCookie]
+              : [];
 
         const refreshCookieStr = setCookieList.find((c) =>
             c.trim().startsWith('refreshToken=')
@@ -97,17 +126,19 @@ export const changeUsername = async (
             });
         }
 
-
         return {
             values: rawData,
             api: response.data,
-        } as ChangeUsernameAttributes;
+        } as ChangePublicInformationAttributes;
     } catch (error) {
-        if (isAxiosError<ChangeUsernameResponse>(error) && error.response?.data) {
+        if (
+            isAxiosError<ChangingPublicInformationResponseAttributes>(error) &&
+            error.response?.data
+        ) {
             return {
                 values: rawData,
                 api: error.response.data,
-            } as ChangeUsernameAttributes;
+            } as ChangePublicInformationAttributes;
         }
 
         return {
@@ -117,51 +148,118 @@ export const changeUsername = async (
                 status: 500,
                 message: 'Internal Server Error',
             },
-        } as ChangeUsernameAttributes;
+        } as ChangePublicInformationAttributes;
     }
 };
 
 export const changePassword = async (
-    prevState: ChangePasswordAttributes,
+    prevState: ChangeSecureInformationAttributes,
     formData: FormData
 ) => {
-    const currentPassword = formData.get('currentPassword') as string;
-    const newPassword = formData.get('newPassword') as string;
-    const confirmPassword = formData.get('confirmPassword') as string;
+    const rawData = {
+        currentPassword: formData.get('currentPassword') as string,
+        newPassword: formData.get('newPassword') as string,
+        confirmPassword: formData.get('confirmPassword') as string,
+    };
 
-    const rawData = { currentPassword, newPassword, confirmPassword };
+    const parsedData = SecureInformationEditingShema.safeParse(rawData);
+
+    if (!parsedData.success) {
+        const fieldError = formatFieldErrors(
+            parsedData.error
+        ) as PublicInformationInputErrors;
+        return {
+            values: rawData,
+            api: {
+                success: false,
+                status: 400,
+                errors: fieldError,
+            },
+        } as ChangeSecureInformationAttributes;
+    }
 
     try {
         const cookieStore = await cookies();
-
         const currentRefreshToken = cookieStore.get('refreshToken')?.value;
 
-        const response = await api.put<ChangePasswordResponse>(
-            '/user/password',
-            rawData,
+        if (!currentRefreshToken) {
+            return {
+                values: rawData,
+                api: { success: false, status: 401, message: 'Unauthorized' },
+            } as ChangeSecureInformationAttributes;
+        }
+
+        const refreshResponse = await api.post(
+            '/auth/refresh',
+            {},
             {
                 headers: {
-                    ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
-                    ...(currentRefreshToken
-                        ? { Cookie: `refreshToken=${currentRefreshToken}` }
-                        : {}),
+                    Cookie: `refreshToken=${currentRefreshToken}`,
                 },
             }
         );
 
+        const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;
+        const newRefreshToken =
+            refreshResponse.data?.data?.tokens?.refreshToken;
+
+        if (newRefreshToken) {
+            cookieStore.set('refreshToken', newRefreshToken, {
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 60 * 60 * 24 * 30,
+            });
+        }
+
+        const response = await api.put<ChangeSecureInformationResponse>(
+            '/user/secureInfo',
+            rawData,
+            {
+                headers: {
+                    Authorization: `Bearer ${newAccessToken}`,
+                    Cookie: `refreshToken=${newRefreshToken}`,
+                },
+            }
+        );
+
+        const rawSetCookie = response.headers['set-cookie'];
+        const setCookieList = Array.isArray(rawSetCookie)
+            ? rawSetCookie
+            : rawSetCookie
+              ? [rawSetCookie]
+              : [];
+
+        const refreshCookieStr = setCookieList.find((c) =>
+            c.trim().startsWith('refreshToken=')
+        );
+
+        if (refreshCookieStr) {
+            const tokenValue = refreshCookieStr
+                .split(';')[0]
+                .slice('refreshToken='.length);
+
+            cookieStore.set('refreshToken', tokenValue, {
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 60 * 60 * 24 * 30,
+            });
+        }
+
         return {
             values: {},
             api: response.data,
-        } as ChangePasswordAttributes;
+        } as ChangeSecureInformationAttributes;
     } catch (error) {
         if (
-            isAxiosError<ChangePasswordResponse>(error) &&
+            isAxiosError<ChangeSecureInformationResponse>(error) &&
             error.response?.data
         ) {
             return {
                 values: {},
                 api: error.response.data,
-            } as ChangePasswordAttributes;
+            } as ChangeSecureInformationAttributes;
         }
 
         return {
@@ -171,6 +269,15 @@ export const changePassword = async (
                 status: 500,
                 message: 'Internal Server Error',
             },
-        } as ChangePasswordAttributes;
+        } as ChangeSecureInformationAttributes;
     }
 };
+
+export const getPublicProfile = async (username: string) => {
+    try {
+        const response = await api.get<PublicProfileResponse>(`/user/${username}`);
+        return response.data.data;
+    } catch (error) {
+        return null;
+    }
+}

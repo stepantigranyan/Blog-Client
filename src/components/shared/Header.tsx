@@ -7,13 +7,11 @@ import Wrapper from '@components/shared/Wrapper';
 
 import { Newspaper } from 'lucide-react';
 
-import { navItems } from '@config/navigation';
 import { ROUTES } from '@config/routes';
-
-import { Fragment } from 'react';
+import Navbar from '@components/shared/Navbar';
 
 const Header = () => {
-    const { visibility } = useAuth();
+    const { visibility, logout } = useAuth();
     const router = useRouter();
 
     return (
@@ -29,15 +27,7 @@ const Header = () => {
                     </div>
 
                     <ul className="flex items-center h-full">
-                        {navItems.map((item, index) => (
-                            <Fragment key={index}>
-                                {visibility.includes(item.visibility) && (
-                                    <li className="h-full" key={index}>
-                                        {item.label}
-                                    </li>
-                                )}
-                            </Fragment>
-                        ))}
+                        <Navbar visibility={visibility} logoutUser={logout} />
                     </ul>
                 </div>
             </Wrapper>

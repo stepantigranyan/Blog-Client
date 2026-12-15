@@ -79,7 +79,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
 
     useEffect(() => {
         if (state.api.success) {
-            router.replace(ROUTES.LANDING_PAGE);
+            router.replace(ROUTES.ALL_POSTS_PAGE);
         } else {
             setErrors(state.api.errors ?? null);
         }

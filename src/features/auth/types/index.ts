@@ -9,6 +9,10 @@ export interface UserAttributes {
     id: string;
     email: string;
     username: string;
+
+    firstName: string;
+    lastName: string;
+
     createdAt: string;
 }
 
@@ -21,6 +25,8 @@ export interface SignUpAttributes {
     email: string;
     username: string;
     password: string;
+    firstName: string;
+    lastName: string;
     confirmPassword: string;
 }
 
@@ -28,7 +34,7 @@ export type SignUpErrorAttributes = Partial<SignUpAttributes>;
 export type SignUpResponse = ApiResponse<AuthResponse, SignUpErrorAttributes>;
 
 export interface SignInAttributes {
-    email: string;
+    emailOrUsername: string;
     password: string;
 }
 

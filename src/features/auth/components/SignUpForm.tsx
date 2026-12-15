@@ -33,7 +33,7 @@ import { Label } from '@/components/ui/label';
 
 import { Eye, EyeOff } from 'lucide-react';
 import { ROUTES } from '@config/routes';
-import {setAccessToken} from "@/http";
+import { setAccessToken } from '@/http';
 
 const RESET = 'RESET';
 
@@ -67,7 +67,7 @@ const SignUpForm = () => {
     useEffect(() => {
         if (state.api.success) {
             setAccessToken(state.api.data!.tokens.accessToken);
-            router.replace(ROUTES.LANDING_PAGE);
+            router.replace(ROUTES.ALL_POSTS_PAGE);
         } else {
             setErrors(state.api.errors ?? null);
         }
@@ -103,12 +103,12 @@ const SignUpForm = () => {
                 </CardHeader>
 
                 <form action={formAction}>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <div className=" relative">
+                            <div className="relative">
                                 <Input
-                                    disabled={isPending}
+                                    disabled={isPending || state.api.success}
                                     id="email"
                                     name="email"
                                     type="email"
@@ -119,7 +119,7 @@ const SignUpForm = () => {
                                 />
 
                                 {errors?.email && (
-                                    <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    <p className="text-destructive text-xs absolute top-9 left-0">
                                         {errors.email}
                                     </p>
                                 )}
@@ -130,11 +130,11 @@ const SignUpForm = () => {
                             <Label htmlFor="username">Username</Label>
                             <div className="relative">
                                 <Input
-                                    disabled={isPending}
+                                    disabled={isPending || state.api.success}
                                     id="username"
                                     name="username"
                                     type="text"
-                                    placeholder="John Doe"
+                                    placeholder="john_doe"
                                     aria-invalid={!!errors?.username}
                                     defaultValue={state.values.username ?? ''}
                                     onChange={() =>
@@ -143,7 +143,7 @@ const SignUpForm = () => {
                                 />
 
                                 {errors?.username && (
-                                    <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    <p className="text-destructive text-xs absolute top-9 left-0">
                                         {errors.username}
                                     </p>
                                 )}
@@ -151,11 +151,61 @@ const SignUpForm = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="firstName">First Name</Label>
                             <div className="relative">
+                                <Input
+                                    disabled={isPending || state.api.success}
+                                    id="firstName"
+                                    name="firstName"
+                                    type="text"
+                                    placeholder="John"
+                                    aria-invalid={!!errors?.firstName}
+                                    defaultValue={state.values.firstName ?? ''}
+                                    onChange={() =>
+                                        handleRemoveErrors('firstName')
+                                    }
+                                />
+
+                                {errors?.username && (
+                                    <p className="text-destructive text-xs absolute top-9 left-0">
+                                        {errors.firstName}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="lastName">Last Name</Label>
+                            <div className="relative">
+                                <Input
+                                    disabled={isPending || state.api.success}
+                                    id="lastName"
+                                    name="lastName"
+                                    type="text"
+                                    placeholder="Doe"
+                                    aria-invalid={!!errors?.lastName}
+                                    defaultValue={state.values.lastName ?? ''}
+                                    onChange={() =>
+                                        handleRemoveErrors('lastName')
+                                    }
+                                />
+
+                                {errors?.username && (
+                                    <p className="text-destructive text-xs absolute top-9 left-0">
+                                        {errors.lastName}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <div>
                                 <InputGroup>
                                     <InputGroupInput
-                                        disabled={isPending}
+                                        disabled={
+                                            isPending || state.api.success
+                                        }
                                         id="password"
                                         name="password"
                                         type={
@@ -171,7 +221,9 @@ const SignUpForm = () => {
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
-                                            disabled={isPending}
+                                            disabled={
+                                                isPending || state.api.success
+                                            }
                                             size="icon-xs"
                                             onClick={() =>
                                                 setShowPassword((prev) => !prev)
@@ -185,14 +237,10 @@ const SignUpForm = () => {
                                         </InputGroupButton>
                                     </InputGroupAddon>
                                 </InputGroup>
-
-                                {errors?.password && (
-                                    <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
-                                        {errors.password}
-                                    </p>
-                                )}
                             </div>
-                            <p className="text-xs text-muted-foreground">
+                            <p
+                                className={`text-xs ${errors?.password ? 'text-destructive' : 'text-muted-foreground'}`}
+                            >
                                 Password must be at least 8 characters long and
                                 include at least one uppercase letter and one
                                 number.
@@ -206,9 +254,14 @@ const SignUpForm = () => {
                             <div className="relative">
                                 <InputGroup>
                                     <InputGroupInput
-                                        disabled={isPending}
+                                        disabled={
+                                            isPending || state.api.success
+                                        }
                                         id="confirmPassword"
                                         name="confirmPassword"
+                                        defaultValue={
+                                            state.values.confirmPassword ?? ''
+                                        }
                                         type={
                                             showConfirmedPassword
                                                 ? 'text'
@@ -223,7 +276,9 @@ const SignUpForm = () => {
                                     />
                                     <InputGroupAddon align="inline-end">
                                         <InputGroupButton
-                                            disabled={isPending}
+                                            disabled={
+                                                isPending || state.api.success
+                                            }
                                             size="icon-xs"
                                             onClick={() =>
                                                 setShowConfirmedPassword(
@@ -241,7 +296,7 @@ const SignUpForm = () => {
                                 </InputGroup>
 
                                 {errors?.confirmPassword && (
-                                    <p className="text-destructive text-xs absolute top-0 right-3 bg-white px-1 -translate-y-1/2">
+                                    <p className="text-destructive text-xs absolute top-9 left-0">
                                         {errors.confirmPassword}
                                     </p>
                                 )}
@@ -255,7 +310,7 @@ const SignUpForm = () => {
 
                     <CardFooter className="flex flex-col gap-2">
                         <Button
-                            disabled={isPending}
+                            disabled={isPending || state.api.success}
                             type="submit"
                             className="w-full"
                         >
@@ -265,7 +320,7 @@ const SignUpForm = () => {
                         <p className="text-center text-sm text-muted-foreground">
                             Already have an account?
                             <Button
-                                disabled={isPending}
+                                disabled={isPending || state.api.success}
                                 variant="link"
                                 onClick={() => router.push(ROUTES.SIGN_IN)}
                             >
@@ -278,9 +333,9 @@ const SignUpForm = () => {
 
             <div className="text-sm">
                 <Button
-                    disabled={isPending}
+                    disabled={isPending || state.api.success}
                     variant="link"
-                    onClick={() => router.replace(ROUTES.LANDING_PAGE)}
+                    onClick={() => router.replace(ROUTES.ALL_POSTS_PAGE)}
                 >
                     Continue as Guest
                 </Button>

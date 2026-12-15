@@ -18,7 +18,11 @@ interface AuthContextAttributes {
     login: (user: UserAttributes, token?: string) => void;
     visibility: Visibility[];
     loading: boolean;
-    editUsername: (name: string) => void;
+    editPublicInfo: (
+        username: string,
+        firstName: string,
+        lastName: string
+    ) => void;
 }
 
 const AuthContext = createContext<AuthContextAttributes | null>(null);
@@ -68,8 +72,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setVisibility(['user', 'all']);
     };
 
-    const editUsername = (newUsername: string) => {
-        setUser((prev) => (prev ? { ...prev, username: newUsername } : null));
+    const editPublicInfo = (
+        username: string,
+        firstName: string,
+        lastName: string
+    ) => {
+        setUser((prev) => ({ ...prev!, username, firstName, lastName }));
     };
 
     return (
@@ -80,7 +88,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 login,
                 visibility,
                 loading,
-                editUsername,
+                editPublicInfo,
             }}
         >
             {children}

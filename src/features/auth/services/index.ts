@@ -9,6 +9,12 @@ import {
 } from '@features/auth/types';
 import { isAxiosError } from 'axios';
 import { cookies } from 'next/headers';
+import {
+    AuthSignUpShema,
+    SignUpInputErrors,
+} from '@features/auth/shemas/auth.shema';
+import { changePassword } from '@features/user/services';
+import { formatFieldErrors } from '@/lib/utils';
 
 export interface SignUpStateAttributes {
     values: Partial<SignUpAttributes>;
@@ -46,13 +52,32 @@ const setRefreshCookie = async (setCookieHeader?: string[]) => {
 export const signUp = async (
     prevState: SignUpStateAttributes,
     formData: FormData
-): Promise<SignUpStateAttributes> => {
+) => {
     const rawData = {
         email: formData.get('email') as string,
         username: formData.get('username') as string,
+        firstName: formData.get('firstName') as string,
+        lastName: formData.get('lastName') as string,
         password: formData.get('password') as string,
         confirmPassword: formData.get('confirmPassword') as string,
     };
+
+    const parsedData = AuthSignUpShema.safeParse(rawData);
+
+    if (!parsedData.success) {
+        const fieldErrors = formatFieldErrors(
+            parsedData.error
+        ) as SignUpInputErrors;
+
+        return {
+            values: rawData,
+            api: {
+                success: false,
+                status: 400,
+                errors: fieldErrors,
+            },
+        } as SignUpStateAttributes;
+    }
 
     try {
         const response = await api.post<SignUpResponse>(
@@ -71,7 +96,7 @@ export const signUp = async (
             return {
                 values: rawData,
                 api: error.response.data,
-            };
+            } as SignUpStateAttributes;
         }
 
         return {
@@ -80,17 +105,17 @@ export const signUp = async (
                 success: false,
                 status: 500,
                 message: 'Internal Server Error',
-            } as SignUpResponse,
-        };
+            },
+        } as SignUpStateAttributes;
     }
 };
 
 export const signIn = async (
     prevState: SignInStateAttributes,
     formData: FormData
-): Promise<SignInStateAttributes> => {
+) => {
     const rawData = {
-        email: formData.get('email') as string,
+        emailOrUsername: formData.get('emailOrUsername') as string,
         password: formData.get('password') as string,
     };
 
@@ -100,15 +125,15 @@ export const signIn = async (
         await setRefreshCookie(response.headers['set-cookie']);
 
         return {
-            values: {},
+            values: rawData,
             api: response.data,
-        };
+        } as SignInStateAttributes;
     } catch (error) {
         if (isAxiosError<SignInResponse>(error) && error.response?.data) {
             return {
                 values: rawData,
                 api: error.response.data,
-            };
+            } as SignInStateAttributes;
         }
 
         return {
@@ -117,8 +142,8 @@ export const signIn = async (
                 success: false,
                 status: 500,
                 message: 'Internal Server Error',
-            } as SignInResponse,
-        };
+            },
+        } as SignInStateAttributes;
     }
 };
 

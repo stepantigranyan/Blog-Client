@@ -1,24 +1,40 @@
 import { ApiResponse } from '@/types';
-import { AuthResponse, SignUpAttributes } from '@features/auth/types';
+import { AuthResponse, UserAttributes } from '@features/auth/types';
 
-export interface UsernameChangingAttributes {
-    username: string;
+export interface UserWithPostsAttributes extends UserAttributes {
+    posts: {
+        id: string;
+        title: string;
+        description: string;
+        createdAt: string;
+        updatedAt: string;
+    }
 }
 
-export interface PasswordChangingAttributes {
+export interface PublicInformationChangingAttributes {
+    username: string;
+    firstName: string;
+    lastName: string;
+}
+
+export interface SecureInformationChangingAttributes {
     currentPassword: string;
     newPassword: string;
     confirmPassword: string;
 }
 
-export type ChangeUsernameErrorAttributes = Partial<UsernameChangingAttributes>;
-export type ChangeUsernameResponse = ApiResponse<
+export type ChangingPublicInformationErrorAttributes =
+    Partial<PublicInformationChangingAttributes>;
+export type ChangingPublicInformationResponseAttributes = ApiResponse<
     AuthResponse,
-    ChangeUsernameErrorAttributes
+    ChangingPublicInformationErrorAttributes
 >;
 
-export type ChangePasswordErrorAttributes = Partial<PasswordChangingAttributes>;
-export type ChangePasswordResponse = ApiResponse<
+export type ChangePasswordErrorAttributes =
+    Partial<SecureInformationChangingAttributes>;
+export type ChangeSecureInformationResponse = ApiResponse<
     { success: boolean; status: string; message: string },
     ChangePasswordErrorAttributes
 >;
+
+export type PublicProfileResponse = ApiResponse<UserWithPostsAttributes, never>;

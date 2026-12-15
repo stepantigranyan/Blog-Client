@@ -38,7 +38,7 @@ const PostListSort = () => {
     const handleSubmit = () => {
         const query = new URLSearchParams(searchParams.toString());
         query.set('sort', sortType);
-        router.push(`${ROUTES.LANDING_PAGE}?${query.toString()}`);
+        router.push(`${ROUTES.ALL_POSTS_PAGE}?${query.toString()}`);
     };
 
     return (

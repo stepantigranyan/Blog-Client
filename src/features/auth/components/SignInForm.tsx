@@ -32,7 +32,7 @@ import { Button } from '@components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
 
 import { ROUTES } from '@config/routes';
-import {setAccessToken} from "@/http";
+import { setAccessToken } from '@/http';
 
 const RESET = 'RESET';
 
@@ -66,7 +66,7 @@ const SignInForm = () => {
     useEffect(() => {
         if (state.api.success) {
             setAccessToken(state.api.data!.tokens.accessToken);
-            router.replace(ROUTES.LANDING_PAGE);
+            router.replace(ROUTES.ALL_POSTS_PAGE);
         }
     }, [router, state]);
 
@@ -91,14 +91,18 @@ const SignInForm = () => {
                 <form action={formAction}>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="emailOrUsername">
+                                Email or Username
+                            </Label>
                             <div>
                                 <Input
-                                    disabled={isPending}
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    defaultValue={state.values.email ?? ''}
+                                    disabled={isPending || state.api.success}
+                                    id="emailOrUsername"
+                                    name="emailOrUsername"
+                                    type="text"
+                                    defaultValue={
+                                        state.values.emailOrUsername ?? ''
+                                    }
                                 />
                             </div>
                         </div>
@@ -108,7 +112,9 @@ const SignInForm = () => {
                             <div>
                                 <InputGroup>
                                     <InputGroupInput
-                                        disabled={isPending}
+                                        disabled={
+                                            isPending || state.api.success
+                                        }
                                         id="password"
                                         name="password"
                                         type={
@@ -143,7 +149,7 @@ const SignInForm = () => {
 
                     <CardFooter className="flex flex-col gap-2">
                         <Button
-                            disabled={isPending}
+                            disabled={isPending || state.api.success}
                             type="submit"
                             className="w-full"
                         >
@@ -153,7 +159,7 @@ const SignInForm = () => {
                         <p className="text-center text-sm text-muted-foreground">
                             Don&#39;t have an account?
                             <Button
-                                disabled={isPending}
+                                disabled={isPending || state.api.success}
                                 variant="link"
                                 onClick={() => router.push(ROUTES.SIGN_UP)}
                             >
@@ -166,9 +172,9 @@ const SignInForm = () => {
 
             <div className="text-sm">
                 <Button
-                    disabled={isPending}
+                    disabled={isPending || state.api.success}
                     variant="link"
-                    onClick={() => router.replace(ROUTES.LANDING_PAGE)}
+                    onClick={() => router.replace(ROUTES.ALL_POSTS_PAGE)}
                 >
                     Continue as Guest
                 </Button>
