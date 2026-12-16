@@ -1,33 +1,35 @@
 'use client';
-import {FC} from "react";
+import { FC } from 'react';
 
-import Link from "next/link";
-import { Calendar, FileText, ArrowUpRight } from "lucide-react";
+import Link from 'next/link';
+import { Calendar, FileText, ArrowUpRight } from 'lucide-react';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+} from '@components/ui/card';
+import { Badge } from '@components/ui/badge';
 
-import {PostAttributes} from "@features/post/types";
-import {formatToLongDate} from "@features/post/utils";
-import {ROUTES} from "@config/routes";
-
+import { PostAttributes } from '@features/post/types';
+import { formatToLongDate } from '@features/post/utils';
+import { ROUTES } from '@config/routes';
 
 interface UserPostsProps {
     posts: PostAttributes[];
 }
 
-const Posts: FC<UserPostsProps> = ({ posts }) =>  {
+const Posts: FC<UserPostsProps> = ({ posts }) => {
     return (
         <section className="w-full space-y-4">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <h3 className="text-lg font-bold tracking-tight">Posts</h3>
-                    <Badge variant="secondary" className="rounded-full px-2.5 text-xs">
+                    <Badge
+                        variant="secondary"
+                        className="rounded-full px-2.5 text-xs"
+                    >
                         {posts.length}
                     </Badge>
                 </div>
@@ -41,7 +43,8 @@ const Posts: FC<UserPostsProps> = ({ posts }) =>  {
                         </div>
                         <p className="text-sm font-semibold">No posts yet</p>
                         <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                            This user hasn&apos;t published any posts yet. Check back later!
+                            This user hasn&apos;t published any posts yet. Check
+                            back later!
                         </p>
                     </CardContent>
                 </Card>

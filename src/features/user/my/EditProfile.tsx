@@ -22,6 +22,7 @@ import {
 } from '@features/user/services';
 import { ChangingPublicInformationErrorAttributes } from '@features/user/types';
 import { setAccessToken } from '@/http';
+import {toast} from "@components/ui/toast";
 
 const initialData = {
     values: {},
@@ -41,7 +42,6 @@ const EditProfile = () => {
     useEffect(() => {
         if (state.api.success) {
             setAccessToken(state.api.data!.tokens.accessToken);
-
             const { username, firstName, lastName } = state.values;
             editPublicInfo(username, firstName, lastName);
         } else {

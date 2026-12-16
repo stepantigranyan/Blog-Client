@@ -11,6 +11,7 @@ import { ArrowLeft, FileQuestion } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@config/routes';
+import Link from "next/link";
 
 const NotFoundPost = () => {
     const router = useRouter();
@@ -47,8 +48,10 @@ const NotFoundPost = () => {
                     className="w-full sm:w-auto"
                     onClick={() => router.push(ROUTES.ALL_POSTS_PAGE)}
                 >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to All Posts
+                    <Link href={ROUTES.ALL_POSTS_PAGE}>
+                        Back to All Posts
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                    </Link>
                 </Button>
             </CardFooter>
         </Card>

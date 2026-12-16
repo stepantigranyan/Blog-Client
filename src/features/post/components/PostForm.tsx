@@ -127,6 +127,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                                 name="title"
                                 placeholder="Enter post title"
                                 defaultValue={state?.values?.title ?? ''}
+                                disabled={isPending || state.api.success}
                                 aria-invalid={!!errors?.title}
                             />
                             {errors?.title && (
@@ -146,6 +147,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                                 name="description"
                                 placeholder="Brief summary"
                                 defaultValue={state?.values?.description ?? ''}
+                                disabled={isPending || state.api.success}
                                 aria-invalid={!!errors?.description}
                             />
                             {errors?.description && (
@@ -164,6 +166,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                                 placeholder="Write your post content here..."
                                 defaultValue={state?.values?.content}
                                 aria-invalid={!!errors?.content}
+                                disabled={isPending || state.api.success}
                                 className="min-h-30"
                             />
                             {errors?.content && (
@@ -178,7 +181,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                         <Button
                             onClick={() => router.back()}
                             variant="secondary"
-                            disabled={isPending}
+                            disabled={isPending || state.api.success}
                             type="reset"
                         >
                             Cancel
@@ -186,7 +189,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                         <Button
                             type="submit"
                             variant="default"
-                            disabled={isPending}
+                            disabled={isPending || state.api.success}
                         >
                             {isPending
                                 ? 'Saving...'

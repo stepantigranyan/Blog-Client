@@ -1,6 +1,6 @@
-import {FC} from "react";
-import PublicUserAccount from "@features/user/components/public/pages/PublicAccountPage";
-import {notFound} from "next/navigation";
+import { FC } from 'react';
+import PublicUserAccount from '@features/user/public/pages/PublicAccountPage';
+import { notFound } from 'next/navigation';
 
 interface UserParams {
     params: Promise<{ username: string }>;
@@ -13,7 +13,7 @@ const PublicProfilePage: FC<UserParams> = async ({ params }) => {
         notFound();
     }
 
-    return <PublicUserAccount username={username}/>;
-}
+    return <PublicUserAccount username={username} />;
+};
 
 export default PublicProfilePage;

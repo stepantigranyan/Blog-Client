@@ -69,7 +69,7 @@ export const createPost = async (
         });
 
         return {
-            values: {},
+            values: rawData,
             api: response.data,
         } as CreatePostAttributes;
     } catch (error) {
@@ -112,7 +112,7 @@ export const editPost = async (
         );
 
         return {
-            values: {},
+            values: rawData,
             api: response.data,
         } as CreatePostAttributes;
     } catch (error) {

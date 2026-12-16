@@ -4,9 +4,10 @@ import { Separator } from '@components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs';
 
 import MyPosts from '@features/post/components/MyPosts';
-import Profile from '@features/user/components/my/Profile';
-import EditProfile from '@features/user/components/my/EditProfile';
-import Security from '@features/user/components/my/Security';
+import Profile from '@features/user/my/Profile';
+import EditProfile from '@features/user/my/EditProfile';
+import Security from '@features/user/my/Security';
+import UsersList from "@features/user/my/UsersList";
 
 const MyAccount = () => {
     return (
@@ -26,12 +27,18 @@ const MyAccount = () => {
             <Separator />
 
             <Tabs defaultValue="posts" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-2 sm:w-[200px]">
+                <TabsList className="grid w-full grid-cols-4 sm:w-[400px]">
                     <TabsTrigger value="posts" className="cursor-pointer">
                         Posts
                     </TabsTrigger>
                     <TabsTrigger value="profile" className="cursor-pointer">
                         Profile
+                    </TabsTrigger>
+                    <TabsTrigger value="followers" className="cursor-pointer">
+                        Followers
+                    </TabsTrigger>
+                    <TabsTrigger value="following" className="cursor-pointer">
+                        Following
                     </TabsTrigger>
                 </TabsList>
 
@@ -45,11 +52,11 @@ const MyAccount = () => {
                     <Security />
                 </TabsContent>
 
-                <TabsContent value="edit" className="space-y-6">
-                    <EditProfile />
+                <TabsContent value="followers" className="space-y-6">
+                    <UsersList />
                 </TabsContent>
 
-                <TabsContent value="security" className="space-y-6">
+                <TabsContent value="following" className="space-y-6">
                     <Security />
                 </TabsContent>
             </Tabs>

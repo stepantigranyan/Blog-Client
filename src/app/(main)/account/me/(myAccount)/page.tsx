@@ -1,6 +1,6 @@
 'use client';
 
-import MyAccount from '@features/user/components/my/MyAccount';
+import MyAccount from '@features/user/my/MyAccount';
 import { Suspense } from 'react';
 
 const PersonalAccountPage = () => {

@@ -5,16 +5,16 @@ import {
     ChangeSecureInformationResponse,
     ChangingPublicInformationResponseAttributes,
     SecureInformationChangingAttributes,
-    PublicInformationChangingAttributes, PublicProfileResponse,
+    PublicInformationChangingAttributes,
+    PublicProfileResponse,
+    FollowsResponse,
 } from '@features/user/types';
 
 import {
     PublicInformationEditingShema,
     PublicInformationInputErrors,
 } from '@features/user/shemas/publicInformation.editing.shema';
-import {
-    SecureInformationEditingShema,
-} from '@features/user/shemas/secureInformation.editing.shema';
+import { SecureInformationEditingShema } from '@features/user/shemas/secureInformation.editing.shema';
 
 export interface ChangePublicInformationAttributes {
     values: PublicInformationChangingAttributes;
@@ -275,9 +275,125 @@ export const changePassword = async (
 
 export const getPublicProfile = async (username: string) => {
     try {
-        const response = await api.get<PublicProfileResponse>(`/user/${username}`);
+        const response = await api.get<PublicProfileResponse>(
+            `/user/${username}`
+        );
         return response.data.data;
     } catch (error) {
         return null;
+    }
+};
+
+export const getUserFollowings = async (userId: string) => {
+    try {
+        const followings = await api.get<FollowsResponse>(`/follow/followings/${userId}`);
+        return followings.data;
+    } catch (error) {
+        return null;
+    }
+};
+
+export const getUserFollowers = async (userId: string) => {
+    try {
+        const followers = await api.get<FollowsResponse>(`/follow/followers/${userId}`);
+        return followers.data;
+    } catch (error) {
+        return null;
+    }
+};
+
+export const subscribe = async (followerId: string, followingId: string) => {
+    try {
+        const cookieStore = await cookies();
+        const currentRefreshToken = cookieStore.get('refreshToken')?.value;
+
+        if (!currentRefreshToken) {
+            return false;
+        }
+
+        const refreshResponse = await api.post(
+            '/auth/refresh',
+            {},
+            {
+                headers: {
+                    Cookie: `refreshToken=${currentRefreshToken}`,
+                },
+            }
+        );
+
+        const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;
+        const newRefreshToken =
+            refreshResponse.data?.data?.tokens?.refreshToken;
+
+        if (newRefreshToken) {
+            cookieStore.set('refreshToken', newRefreshToken, {
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 60 * 60 * 24 * 30,
+            });
+        }
+
+        await api.post('/follow/subscribe', {
+            followerId,
+            followingId,
+        }, {
+            headers: {
+                Authorization: `Bearer ${newAccessToken}`,
+                Cookie: `refreshToken=${newRefreshToken}`,
+            }
+        });
+
+        return true;
+    } catch (error) {
+        return false;
+    }
+};
+
+export const unsubscribe = async (followerId: string, followingId: string) => {
+    try {
+        const cookieStore = await cookies();
+        const currentRefreshToken = cookieStore.get('refreshToken')?.value;
+
+        if (!currentRefreshToken) {
+            return false;
+        }
+
+        const refreshResponse = await api.post(
+            '/auth/refresh',
+            {},
+            {
+                headers: {
+                    Cookie: `refreshToken=${currentRefreshToken}`,
+                },
+            }
+        );
+
+        const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;
+        const newRefreshToken =
+            refreshResponse.data?.data?.tokens?.refreshToken;
+
+        if (newRefreshToken) {
+            cookieStore.set('refreshToken', newRefreshToken, {
+                httpOnly: true,
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 60 * 60 * 24 * 30,
+            });
+        }
+
+        await api.post('/follow/unsubscribe', {
+            followerId,
+            followingId,
+        }, {
+            headers: {
+                Authorization: `Bearer ${newAccessToken}`,
+                Cookie: `refreshToken=${newRefreshToken}`,
+            }
+        });
+
+        return true;
+    } catch (error) {
+        return false;
     }
 }

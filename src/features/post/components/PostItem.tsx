@@ -18,6 +18,7 @@ import { Pen } from 'lucide-react';
 
 import { formatToLongDate } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
+import Link from "next/link";
 
 interface PostItemProps {
     title: string;
@@ -48,12 +49,13 @@ const PostItem: FC<PostItemProps> = ({
             <ItemActions>
                 <Button
                     className="cursor-pointer"
-                    onClick={() => router.push(ROUTES.EDIT_POST_PAGE(slug))}
                     size="icon"
                     variant="outline"
                     aria-label="Invite"
                 >
-                    <Pen />
+                    <Link href={ROUTES.EDIT_POST_PAGE(slug)}>
+                        <Pen />
+                    </Link>
                 </Button>
                 <PostDeleteDialog slug={slug} onDelete={onDelete} />
             </ItemActions>

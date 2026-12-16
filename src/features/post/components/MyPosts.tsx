@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { deletePost, getMyPosts } from '@features/post/services';
 import { Card, CardContent, CardHeader, CardTitle } from '@components/ui/card';
@@ -13,11 +12,11 @@ import MyPostsEmpty from '@features/post/empty/MyPostsEmpty';
 import { Separator } from '@components/ui/separator';
 import { Button } from '@components/ui/button';
 
-import { Plus } from 'lucide-react';
 import { ROUTES } from '@config/routes';
+import Link from "next/link";
+import {Plus} from "lucide-react";
 
 const MyPosts = () => {
-    const router = useRouter();
 
     const [posts, setPosts] = useState<MyPostsResponse | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
@@ -61,9 +60,10 @@ const MyPosts = () => {
                         className="cursor-pointer"
                         size="icon"
                         variant="outline"
-                        onClick={() => router.push(ROUTES.NEW_POST_PAGE)}
                     >
-                        <Plus />
+                        <Link href={ROUTES.NEW_POST_PAGE}>
+                            <Plus />
+                        </Link>
                     </Button>
                 </div>
             </CardHeader>

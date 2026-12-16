@@ -1,8 +1,7 @@
-import {Skeleton} from "@components/ui/skeleton";
-import {Card, CardContent, CardHeader} from "@components/ui/card";
+import { Skeleton } from '@components/ui/skeleton';
+import { Card, CardContent, CardHeader } from '@components/ui/card';
 
-
-const PostsLoading = () =>  {
+const PostsLoading = () => {
     return (
         <section className="w-full space-y-4">
             <div className="flex items-center gap-2">

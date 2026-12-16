@@ -5,7 +5,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { ROUTES } from '@config/routes';
-import { AlignRight, LogOut, PlusCircle, UserCircle, LogIn } from 'lucide-react';
+import {
+    AlignRight,
+    LogOut,
+    PlusCircle,
+    UserCircle,
+    LogIn,
+} from 'lucide-react';
 
 import {
     DropdownMenu,
@@ -16,7 +22,7 @@ import {
     DropdownMenuShortcut,
     DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu';
-import { Button } from "@components/ui/button";
+import { Button } from '@components/ui/button';
 
 import { Visibility } from '@/types';
 
@@ -25,16 +31,14 @@ import { logout } from '@features/auth/services';
 
 interface NavbarProps {
     visibility: Visibility[];
-    logoutUser: () => void;
 }
 
-const Navbar: FC<NavbarProps> = ({ visibility, logoutUser }) => {
+const Navbar: FC<NavbarProps> = ({ visibility }) => {
     const router = useRouter();
 
     const handleLogout = async () => {
         await logout();
         setAccessToken(null);
-        logoutUser();
         router.push(ROUTES.SIGN_IN);
     };
 
@@ -103,11 +107,13 @@ const Navbar: FC<NavbarProps> = ({ visibility, logoutUser }) => {
             </span>
             <span className="h-full inline-flex items-center justify-center ml-3">
                 <Button
-                    variant='default'
-                    onClick={() => router.push(ROUTES.SIGN_IN)}
+                    className='cursor-pointer'
+                    variant="default"
                 >
-                    <span className="hidden md:block">Sign In</span>
+                    <Link href={ROUTES.SIGN_IN}>
+                                         <span className="hidden md:block">Sign In</span>
                     <LogIn size={20} />
+                    </Link>
                 </Button>
             </span>
         </>

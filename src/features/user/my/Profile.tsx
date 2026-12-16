@@ -1,5 +1,3 @@
-import { useRouter } from 'next/navigation';
-
 import { Separator } from '@components/ui/separator';
 import {
     Card,
@@ -16,7 +14,6 @@ import { useAuth } from '@/context/auth.context';
 
 const Profile = () => {
     const { user } = useAuth();
-    const router = useRouter();
 
     return (
         <Card>

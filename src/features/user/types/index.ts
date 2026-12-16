@@ -1,14 +1,15 @@
 import { ApiResponse } from '@/types';
 import { AuthResponse, UserAttributes } from '@features/auth/types';
+import { PostAttributes } from '@features/post/types';
+import { strict } from 'node:assert';
 
-export interface UserWithPostsAttributes extends UserAttributes {
-    posts: {
-        id: string;
-        title: string;
-        description: string;
-        createdAt: string;
-        updatedAt: string;
-    }
+export interface UserWithPostsAttributes extends Omit<
+    UserAttributes,
+    'password'
+> {
+    posts: PostAttributes[];
+    followers: (Omit<UserAttributes, 'password'>)[];
+    followings: (Omit<UserAttributes, 'password'>)[];
 }
 
 export interface PublicInformationChangingAttributes {
@@ -38,3 +39,12 @@ export type ChangeSecureInformationResponse = ApiResponse<
 >;
 
 export type PublicProfileResponse = ApiResponse<UserWithPostsAttributes, never>;
+
+export interface Follows {
+    followerId: string;
+    followingId: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type FollowsResponse = ApiResponse<Follows[], never>;

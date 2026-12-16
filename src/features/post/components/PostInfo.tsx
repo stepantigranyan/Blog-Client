@@ -1,6 +1,6 @@
 'use client';
 
-import {useRouter, useSearchParams} from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FC } from 'react';
 
 import { PostAttributes } from '@/features/post/types';
@@ -21,38 +21,28 @@ import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
 import { formatToLongDate, readingTimeMinutes } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
-import {useAuth} from "@/context/auth.context";
+import { useAuth } from '@/context/auth.context';
 
 interface PostInfoProps {
     post: PostAttributes;
 }
 
 const PostInfo: FC<PostInfoProps> = ({ post }) => {
-    const { user} = useAuth();
+    const { user } = useAuth();
     const router = useRouter();
-    const searchParams = useSearchParams();
 
     const handleBack = () => {
-        const prevPage = sessionStorage.getItem('prevPage');
-
-        if (!prevPage) {
-            router.replace(`${ROUTES.ALL_POSTS_PAGE}`);
-            return;
-        }
-
-        router.push(`${ROUTES.ALL_POSTS_PAGE}?${prevPage}`);
-        sessionStorage.removeItem('prevPage');
+        router.back();
     };
 
     const handleShowUser = () => {
-        sessionStorage.setItem('prevPage', searchParams.toString());
         if (user?.id === post.author.id) {
             router.push(ROUTES.MY_ACCOUNT);
             return;
         }
 
-        router.push(ROUTES.PUBLIC_ACCOUNT(post.author.username))
-    }
+        router.push(ROUTES.PUBLIC_ACCOUNT(post.author.username));
+    };
 
     return (
         <main className="mx-auto max-w-3xl">
@@ -108,8 +98,12 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                 </CardContent>
 
                 <CardFooter className="flex justify-end py-4 text-xs text-muted-foreground">
-                    <span>Published By{' '}
-                        <span className='cursor-pointer transition-all duration-100 hover:border-b hover:border-b-muted-foreground' onClick={handleShowUser}>
+                    <span>
+                        Published By{' '}
+                        <span
+                            className="cursor-pointer transition-all duration-100 hover:border-b hover:border-b-muted-foreground"
+                            onClick={handleShowUser}
+                        >
                             {post.author.username}
                         </span>
                     </span>
