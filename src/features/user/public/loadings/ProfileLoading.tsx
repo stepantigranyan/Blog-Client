@@ -3,7 +3,7 @@ import { Card, CardContent } from '@components/ui/card';
 
 const ProfileLoading = () => (
     <div>
-        <Card className="w-full max-w-md overflow-hidden border-border/60 shadow-lg">
+        <Card className="w-full overflow-hidden border-border/60 shadow-lg">
             <Skeleton className="h-28 w-full rounded-none" />
 
             <CardContent className="relative px-6 pb-6 pt-6">

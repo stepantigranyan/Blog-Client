@@ -3,9 +3,8 @@ import type { NextRequest } from 'next/server';
 import { SORT_TYPES, SORT_VARIANTS } from '@/lib/consts';
 
 const GUEST_ROUTES = ['/sign-in', '/sign-up'];
-const AUTH_ROUTES = ['/account/settings'];
+const AUTH_ROUTES = ['/account/settings', '/account/new-post', '/account/edit-post'];
 const ALLOWED_QUERY_PARAMS = new Set(['page', 'limit', 'sort', 'content']);
-
 
 export const proxy = (req: NextRequest) => {
     const { pathname } = req.nextUrl;

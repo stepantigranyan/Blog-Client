@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 
 const PostFormLoading = () => {
     return (
-        <div className="mx-auto max-w-xl px-4">
+        <div>
             <Card className="flex flex-col gap-y-5 p-3 min-h-100">
                 <div className="flex flex-col gap-y-2">
                     <Skeleton className="w-30 h-5" />

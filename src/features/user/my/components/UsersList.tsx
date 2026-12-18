@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth.context';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@components/ui/card';

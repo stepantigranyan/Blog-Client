@@ -4,10 +4,10 @@ import { Separator } from '@/components/ui/separator';
 
 const PostInfoLoading = () => {
     return (
-        <main className="mx-auto max-w-3xl">
+        <main>
             <Card className="p-3">
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col gap-3 justify-between md:items-center md:flex-row">
                         <div>
                             <Skeleton className="w-10 h-5" />
                         </div>

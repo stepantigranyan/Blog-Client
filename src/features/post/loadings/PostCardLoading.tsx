@@ -1,30 +1,38 @@
-import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/ui/card';
+import { Card, CardFooter, CardHeader } from '@components/ui/card';
+import { Skeleton } from '@components/ui/skeleton';
 
-const PostCardLoading = () => {
+const PostCardSkeletonForLanding = () => {
     return (
-        <Card className="h-full flex flex-col max-w-md p-3">
-            <div className="h-full flex flex-col justify-between">
-                <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Skeleton className="size-5" />
-                        <Skeleton className="h-5 w-full"></Skeleton>
+        <Card className="flex flex-col justify-between">
+            <CardHeader>
+                <div className="mb-2 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="h-6 w-6 rounded-full" />
+                        <Skeleton className="h-3.5 w-24" />
                     </div>
-                    <Skeleton className="h-10 w-full" />
+
+                    <div className="flex items-center gap-1">
+                        <Skeleton className="h-3 w-3 rounded-sm" />
+                        <Skeleton className="h-3.5 w-20" />
+                    </div>
                 </div>
 
-                <div className="my-2">
-                    <Skeleton className="h-25 w-full" />
+                <div className="space-y-1.5 pt-1">
+                    <Skeleton className="h-6 w-4/5" />
+                    <Skeleton className="h-6 w-3/5" />
                 </div>
-            </div>
 
-            <div>
-                <div className="my-1 flex flex items-center">
-                    <Skeleton className="h-15 w-full" />
+                <div className="space-y-1.5 pt-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-2/3" />
                 </div>
-            </div>
+            </CardHeader>
+
+            <CardFooter>
+                <Skeleton className="ml-auto h-8 w-24 rounded-md" />
+            </CardFooter>
         </Card>
     );
 };
 
-export default PostCardLoading;
+export default PostCardSkeletonForLanding;

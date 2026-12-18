@@ -4,10 +4,7 @@ import { FC, useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth.context';
 
 import { Button } from '@components/ui/button';
-import {
-    subscribe,
-    unsubscribe,
-} from '@features/user/services';
+import { subscribe, unsubscribe } from '@features/user/services';
 
 import { Skeleton } from '@components/ui/skeleton';
 import { usePathname } from 'next/navigation';
@@ -32,9 +29,7 @@ const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
                 setLoading(true);
                 setFollowed(
                     user
-                        ? followers.some(
-                              (follow) => follow.id === user.id
-                          )
+                        ? followers.some((follow) => follow.id === user.id)
                         : null
                 );
             } finally {

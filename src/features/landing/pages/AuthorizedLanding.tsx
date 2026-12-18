@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@components/ui/card';
 
 import { PostAttributes } from '@features/post/types';
 
 import { getFollowersPosts } from '@features/landing/services';
-import PostCardSkeletonForLanding from '@features/landing/loadings/PostCardLoadingForLanding';
+import PostCardSkeletonForLanding from '@features/post/loadings/PostCardLoading';
 import LandingPagination from '@features/landing/pagination/LandingPagination';
-import PostCard from "@features/post/components/PostCard";
+import PostCard from '@features/post/components/PostCard';
 
-const FollowingPage = () => {
+const AuthorizedLanding = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [posts, setPosts] = useState<PostAttributes[] | null>();
     const [currentPage, setCurrentPage] = useState<number>(1);
@@ -19,7 +19,6 @@ const FollowingPage = () => {
             try {
                 setLoading(true);
                 const response = (await getFollowersPosts(currentPage))!;
-
                 setPosts(response.data!.rows);
                 setAllPages(Math.ceil(response.data!.count / 4));
             } catch (error) {
@@ -68,7 +67,16 @@ const FollowingPage = () => {
                 <>
                     <div className="grid gap-4 md:grid-cols-2 md:grid-rows-2">
                         {posts.map((post) => (
-                            <PostCard title={post.title} description={post.description} slug={post.slug} createdAt={post.createdAt} author={post.author} key={post.id} />
+                            <PostCard
+                                key={post.id}
+                                id={post.id}
+                                title={post.title}
+                                description={post.description}
+                                slug={post.slug}
+                                createdAt={post.createdAt}
+                                author={post.author}
+                                likes={post.likes}
+                            />
                         ))}
                     </div>
                     {allPages > 1 && (
@@ -84,4 +92,4 @@ const FollowingPage = () => {
     );
 };
 
-export default FollowingPage;
+export default AuthorizedLanding;

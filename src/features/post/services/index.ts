@@ -3,7 +3,6 @@ import { api } from '@/http';
 import {
     AllPostsResponse,
     DeletedPostResponse,
-    MyPostsResponse,
     OnePostResponse,
     PostCreationAttributes,
     PostsSearchParams,
@@ -134,11 +133,6 @@ export const editPost = async (
     }
 };
 
-export const getMyPosts = async () => {
-    const response = await api.get<MyPostsResponse>('/post/my');
-    return response.data;
-};
-
 export const deletePost = async (slug: string) => {
     try {
         return await api.delete<DeletedPostResponse>(`/post/${slug}`);
@@ -154,3 +148,31 @@ export const deletePost = async (slug: string) => {
         };
     }
 };
+
+export const likePost = async (postId: string) => {
+    try {
+        await api.post(`/post/like`, {
+            postId: postId,
+        }, {
+            withCredentials: true,
+        });
+
+        return true
+    } catch (error) {
+        return false;
+    }
+}
+
+export const removeLikePost = async (postId: string) => {
+    try {
+        await api.post(`/post/removeLike`, {
+            postId: postId,
+        }, {
+            withCredentials: true,
+        });
+
+        return true
+    } catch (error) {
+        return false;
+    }
+}

@@ -1,10 +1,7 @@
-'use client';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { ROUTES } from '@config/routes';
-import { AlignRight, PlusCircle, UserCircle, LogIn, Home } from 'lucide-react';
+import { AlignRight, PlusCircle, UserCircle, LogIn, Home, User, Settings, LogOut } from 'lucide-react';
 
 import {
     DropdownMenu,
@@ -18,26 +15,26 @@ import { Button } from '@components/ui/button';
 
 import { setAccessToken } from '@/http';
 import { logout } from '@features/auth/services';
-import {useAuth} from "@/context/auth.context";
-
+import { useAuth } from '@/context/auth.context';
+import {redirect} from "next/navigation";
 
 const Navbar = () => {
     const { user, visibility, loading } = useAuth();
 
-    const router = useRouter();
-
     const handleLogout = async () => {
         await logout();
         setAccessToken(null);
-        router.push(ROUTES.SIGN_IN);
+        redirect(ROUTES.SIGN_IN);
     };
 
     if (loading) {
-        return (<>
-            <div />
-            <div />
-            <div />
-        </>)
+        return (
+            <>
+                <div />
+                <div />
+                <div />
+            </>
+        );
     }
 
     if (visibility.includes('user')) {
@@ -86,10 +83,22 @@ const Navbar = () => {
                     <DropdownMenuContent className="w-40" align="start">
                         <DropdownMenuGroup>
                             <DropdownMenuItem>
-                                <Link className='w-full' href={ROUTES.PUBLIC_ACCOUNT(user!.username)}>Profile</Link>
+                                <Link
+                                    className="w-full flex items-center justify-between"
+                                    href={ROUTES.PUBLIC_ACCOUNT(user!.username)}
+                                >
+                                    <span>Profile</span>
+                                    <User />
+                                </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                                <Link className='w-full' href={ROUTES.ACCOUNT_SETTINGS}>Settings</Link>
+                                <Link
+                                    className="w-full flex items-center justify-between"
+                                    href={ROUTES.ACCOUNT_SETTINGS}
+                                >
+                                    <span>Settings</span>
+                                    <Settings />
+                                </Link>
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
@@ -98,7 +107,10 @@ const Navbar = () => {
                                 onClick={handleLogout}
                                 variant="destructive"
                             >
-                                Log out
+                                <div className="w-full flex items-center justify-between">
+                                    <span>Log out</span>
+                                    <LogOut />
+                                </div>
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                     </DropdownMenuContent>

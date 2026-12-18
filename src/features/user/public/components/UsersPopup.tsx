@@ -1,4 +1,4 @@
-import {FC, useEffect, useState} from 'react';
+import { FC, useEffect, useState } from 'react';
 
 import {
     Dialog,
@@ -9,9 +9,13 @@ import {
 } from '@/components/ui/dialog';
 import { UserAttributes } from '@features/auth/types';
 import { ScrollArea } from '@components/ui/scroll-area';
-import {Search, Users} from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import UserItem from '@features/user/my/components/UserItem';
-import {InputGroup, InputGroupAddon, InputGroupInput} from "@components/ui/input-group";
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupInput,
+} from '@components/ui/input-group';
 
 interface UserPopupProps {
     users: Omit<UserAttributes, 'password'>[];
@@ -19,23 +23,26 @@ interface UserPopupProps {
 }
 
 const UsersPopup: FC<UserPopupProps> = ({ users, type }) => {
-    const [showedUsers, setShowedUsers] = useState<Omit<UserAttributes, 'password'>[]>(users);
+    const [showedUsers, setShowedUsers] =
+        useState<Omit<UserAttributes, 'password'>[]>(users);
     const [search, setSearch] = useState<string>('');
 
     useEffect(() => {
         const delay = search ? 0 : 1000;
 
         const timer = setTimeout(() => {
-            setShowedUsers(users.filter((x) => x.username.includes(search.toLowerCase())));
+            setShowedUsers(
+                users.filter((x) => x.username.includes(search.toLowerCase()))
+            );
         }, delay);
 
-        return () => clearTimeout(timer)
+        return () => clearTimeout(timer);
     }, [search]);
 
     const handleSearch = (event: { target: { value: string } }) => {
-        const {value} = event.target;
-        setSearch(value)
-    }
+        const { value } = event.target;
+        setSearch(value);
+    };
 
     return (
         <Dialog>
@@ -51,7 +58,7 @@ const UsersPopup: FC<UserPopupProps> = ({ users, type }) => {
             />
 
             <DialogContent showCloseButton={false} className="sm:max-w-md">
-                <DialogHeader className='grid grid-cols-1 gap-2 items-center md:grid-cols-2'>
+                <DialogHeader className="grid grid-cols-1 gap-2 items-center md:grid-cols-2">
                     <DialogTitle>
                         {type === 'followers' ? 'Followers' : 'Following'}
                     </DialogTitle>
@@ -62,7 +69,7 @@ const UsersPopup: FC<UserPopupProps> = ({ users, type }) => {
                         <InputGroupInput
                             onChange={handleSearch}
                             value={search}
-                            placeholder='Search'
+                            placeholder="Search"
                         />
                     </InputGroup>
                 </DialogHeader>

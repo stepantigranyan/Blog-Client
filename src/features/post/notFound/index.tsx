@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import {
     Card,
     CardContent,
@@ -9,13 +11,9 @@ import {
 import { Button } from '@components/ui/button';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 
-import { useRouter } from 'next/navigation';
 import { ROUTES } from '@config/routes';
-import Link from 'next/link';
 
 const NotFoundPost = () => {
-    const router = useRouter();
-
     return (
         <Card className="w-full max-w-md text-center md:mx-auto">
             <CardHeader className="space-y-3 pb-4">
@@ -46,10 +44,9 @@ const NotFoundPost = () => {
             <CardFooter className="justify-center">
                 <Button
                     className="w-full sm:w-auto"
-                    onClick={() => router.push(ROUTES.ALL_POSTS_PAGE)}
                 >
                     <Link href={ROUTES.ALL_POSTS_PAGE}>
-                        Back to All Posts
+                        Back
                         <ArrowLeft className="mr-2 h-4 w-4" />
                     </Link>
                 </Button>

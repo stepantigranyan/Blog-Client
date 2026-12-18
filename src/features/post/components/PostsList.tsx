@@ -14,10 +14,12 @@ const PostsList: FC<PostsListProps> = ({ data }) => {
                 data.map((post) => (
                     <PostCard
                         key={post.id}
+                        id={post.id}
                         author={post.author}
                         title={post.title}
                         description={post.description}
                         slug={post.slug}
+                        likes={post.likes}
                         createdAt={post.createdAt}
                     />
                 ))}

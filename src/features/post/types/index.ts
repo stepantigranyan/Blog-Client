@@ -7,6 +7,11 @@ export interface PostsSearchParams {
     content?: string;
 }
 
+export interface PostLikesAttributes {
+    userId: string;
+    postId: never;
+}
+
 export interface PostAttributes {
     id: string;
 
@@ -21,6 +26,8 @@ export interface PostAttributes {
         username: string;
     };
 
+    likes: PostLikesAttributes[];
+
     userId: string;
 
     createdAt: string;
@@ -29,7 +36,7 @@ export interface PostAttributes {
 
 export type PostCardAttributes = Omit<
     PostAttributes,
-    'id' | 'updatedAt' | 'content' | 'userId'
+    'updatedAt' | 'content' | 'userId'
 >;
 
 export interface AllPostsAttributes {
@@ -39,7 +46,6 @@ export interface AllPostsAttributes {
 
 export type AllPostsResponse = ApiResponse<AllPostsAttributes, never>;
 export type OnePostResponse = ApiResponse<PostAttributes, never>;
-export type MyPostsResponse = ApiResponse<PostAttributes[], never>;
 export type DeletedPostResponse = ApiResponse<never, never>;
 
 export interface PostCreationAttributes {

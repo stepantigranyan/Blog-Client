@@ -29,9 +29,9 @@ const Profile: FC<PublicProfileProps> = ({
             </div>
 
             <CardContent className="relative px-6 pb-6 pt-0">
-                <div className="-mt-10 mb-4 flex items-end justify-between">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-primary to-primary/80 text-2xl font-bold tracking-wider text-primary-foreground shadow-md"></div>
-                </div>
+                {/*<div className="-mt-10 mb-4 flex items-end justify-between">*/}
+                {/*    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-primary to-primary/80 text-2xl font-bold tracking-wider text-primary-foreground shadow-md"></div>*/}
+                {/*</div>*/}
 
                 <div className="mb-6 space-y-1 flex items-center justify-between">
                     <div>

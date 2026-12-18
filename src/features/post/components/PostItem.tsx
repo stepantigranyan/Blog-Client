@@ -1,7 +1,6 @@
 'use client';
 
 import { FC } from 'react';
-import { useRouter } from 'next/navigation';
 
 import {
     Item,
@@ -16,7 +15,7 @@ import PostDeleteDialog from '@features/post/components/PostDeleteDialog';
 
 import { Pen } from 'lucide-react';
 
-import { formatToLongDate } from '@features/post/utils';
+import {formatToLongDate, timeAgo} from '@features/post/utils';
 import { ROUTES } from '@config/routes';
 import Link from 'next/link';
 
@@ -39,26 +38,33 @@ const PostItem: FC<PostItemProps> = ({
         <Item variant="outline">
             <ItemContent>
                 <ItemTitle>
-                    <Link href={ROUTES.ONE_POST_PAGE(slug)} className='hover:underline'>{title}</Link>
+                    <Link
+                        href={ROUTES.ONE_POST_PAGE(slug)}
+                        className="hover:underline"
+                    >
+                        {title}
+                    </Link>
                 </ItemTitle>
                 <ItemDescription>
-                    {createdAt === updatedAt ? 'Created at ' : 'Updated at '}
-                    {formatToLongDate(updatedAt)}
+                    {createdAt === updatedAt ? 'Created ' : 'Updated '}
+                    {timeAgo(updatedAt)}
                 </ItemDescription>
             </ItemContent>
-            { onDelete && <ItemActions>
-                <Button
-                    className="cursor-pointer"
-                    size="icon"
-                    variant="outline"
-                    aria-label="Invite"
-                >
-                    <Link href={ROUTES.EDIT_POST_PAGE(slug)}>
-                        <Pen />
-                    </Link>
-                </Button>
-                <PostDeleteDialog slug={slug} onDelete={onDelete} />
-            </ItemActions>}
+            {onDelete && (
+                <ItemActions>
+                    <Button
+                        className="cursor-pointer"
+                        size="icon"
+                        variant="outline"
+                        aria-label="Invite"
+                    >
+                        <Link href={ROUTES.EDIT_POST_PAGE(slug)} className='size-full flex items-center justify-center'>
+                            <Pen />
+                        </Link>
+                    </Button>
+                    <PostDeleteDialog slug={slug} onDelete={onDelete} />
+                </ItemActions>
+            )}
         </Item>
     );
 };

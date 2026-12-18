@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect, useState } from 'react';
 
-import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
 import {
     Card,
@@ -237,21 +236,6 @@ const Security = () => {
                         </CardFooter>
                     </div>
                 </form>
-            </Card>
-
-            <Card className="border-destructive/50">
-                <CardHeader>
-                    <CardTitle className="text-destructive">
-                        Delete Account
-                    </CardTitle>
-                    <CardDescription>
-                        Permanently delete your account and all associated data.
-                        This action cannot be undone.
-                    </CardDescription>
-                </CardHeader>
-                <CardFooter className="flex justify-end border-t pt-6">
-                    <Button variant="destructive">Delete Account</Button>
-                </CardFooter>
             </Card>
         </>
     );

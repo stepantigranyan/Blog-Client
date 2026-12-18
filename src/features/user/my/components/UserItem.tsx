@@ -15,7 +15,7 @@ import {
 
 import { ROUTES } from '@config/routes';
 import { UserAttributes } from '@features/auth/types';
-import {useAuth} from "@/context/auth.context";
+import { useAuth } from '@/context/auth.context';
 
 interface UserItemProps {
     person: Omit<UserAttributes, 'password'>;
@@ -40,7 +40,11 @@ const UserItem: FC<UserItemProps> = ({ person }) => {
             <ItemContent className="min-w-0">
                 <ItemTitle className="truncate">
                     <Link
-                        href={user?.id === person.id ? ROUTES.ACCOUNT_SETTINGS : ROUTES.PUBLIC_ACCOUNT(person.username)}
+                        href={
+                            user?.id === person.id
+                                ? ROUTES.ACCOUNT_SETTINGS
+                                : ROUTES.PUBLIC_ACCOUNT(person.username)
+                        }
                         className="hover:underline"
                     >
                         @{person.username}

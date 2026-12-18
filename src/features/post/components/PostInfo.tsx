@@ -16,6 +16,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import Likes from "@features/post/components/Likes";
 
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
@@ -45,12 +46,10 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
     };
 
     return (
-        <main className="mx-auto max-w-3xl">
-            <div className="mb-6"></div>
-
+        <main>
             <Card>
                 <CardHeader className="space-y-4">
-                    <div className=" flex items-center justify-between">
+                    <div className="flex flex-col gap-3 justify-between md:items-center md:flex-row">
                         <div>
                             <Button
                                 className="cursor-pointer"
@@ -60,7 +59,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                             >
                                 <ArrowLeft className="h-4 w-4" />
                                 <span className="hidden sm:block">
-                                    Back to Posts
+                                    Back
                                 </span>
                             </Button>
                         </div>
@@ -84,7 +83,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                         {post.title}
                     </CardTitle>
 
-                    <CardDescription className="text-sm leading-relaxed">
+                    <CardDescription className="text-sm leading-relaxed break-all">
                         {post.description}
                     </CardDescription>
                 </CardHeader>
@@ -92,12 +91,13 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                 <Separator />
 
                 <CardContent className="pt-6">
-                    <div className="space-y-4 whitespace-pre-line text-sm leading-7 text-foreground/90">
+                    <div className="space-y-4 whitespace-pre-line text-sm leading-7 break-all text-foreground/90">
                         {post.content}
                     </div>
                 </CardContent>
 
-                <CardFooter className="flex justify-end py-4 text-xs text-muted-foreground">
+                <CardFooter className="flex justify-between py-4 text-xs text-muted-foreground">
+                    <Likes likes={post.likes} postId={post.id}/>
                     <span>
                         Published By{' '}
                         <span

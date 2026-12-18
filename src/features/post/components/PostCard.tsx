@@ -14,18 +14,21 @@ import {
 
 import {ArrowRight, Calendar, User} from 'lucide-react';
 
-import {timeAgo} from '@features/post/utils';
+import {formatToLongDate} from '@features/post/utils';
 
 import { ROUTES } from '@config/routes';
 import { Button } from '@components/ui/button';
 import Link from 'next/link';
+import Likes from "@features/post/components/Likes";
 
 const PostCard: FC<PostCardAttributes> = ({
+    id,
     title,
     description,
     author,
     slug,
     createdAt,
+    likes
 }) => {
     return (
         <Card className="h-60 flex flex-col justify-between transition-shadow hover:shadow-md">
@@ -45,7 +48,7 @@ const PostCard: FC<PostCardAttributes> = ({
 
                     <span className="flex items-center gap-1 text-xs">
                         <Calendar className="h-3 w-3" />
-                        {timeAgo(createdAt)}
+                        {formatToLongDate(createdAt)}
                     </span>
                 </div>
 
@@ -63,12 +66,15 @@ const PostCard: FC<PostCardAttributes> = ({
             </CardHeader>
 
             <CardFooter>
-                <Button variant="secondary" size="sm" className="ml-auto gap-1">
-                    <Link href={ROUTES.ONE_POST_PAGE(slug)}>
-                        Read post{' '}
-                    </Link>
-                    <ArrowRight className="h-4 w-4" />
-                </Button>
+                <div className='flex items-center justify-between w-full'>
+                    <Likes likes={likes} postId={id}/>
+                    <Button variant="secondary" size="sm" className="ml-auto gap-1">
+                        <Link className='size-full flex items-center gap-x-1' href={ROUTES.ONE_POST_PAGE(slug)}>
+                            <span>Read post</span>
+                            <ArrowRight className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                </div>
             </CardFooter>
         </Card>
     );
