@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import {SORT_TYPES, SORT_VARIANTS} from '@/lib/consts';
+import { SORT_TYPES, SORT_VARIANTS } from '@/lib/consts';
 
 const GUEST_ROUTES = ['/sign-in', '/sign-up'];
+const AUTH_ROUTES = ['/account/settings'];
 const ALLOWED_QUERY_PARAMS = new Set(['page', 'limit', 'sort', 'content']);
 
-function isAuthRoute(pathname: string): boolean {
-    return pathname.startsWith('/account/me');
-}
 
 export const proxy = (req: NextRequest) => {
     const { pathname } = req.nextUrl;
@@ -18,7 +16,7 @@ export const proxy = (req: NextRequest) => {
             return NextResponse.redirect(new URL('/', req.url));
         }
     } else {
-        if (isAuthRoute(pathname)) {
+        if (AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
             return NextResponse.redirect(new URL('/sign-in', req.url));
         }
     }
@@ -44,7 +42,10 @@ export const proxy = (req: NextRequest) => {
                 continue;
             }
 
-            if (key === 'sort' && !SORT_VARIANTS.includes(value as SORT_TYPES)) {
+            if (
+                key === 'sort' &&
+                !SORT_VARIANTS.includes(value as SORT_TYPES)
+            ) {
                 redirected = true;
                 continue;
             }
@@ -63,5 +64,5 @@ export const proxy = (req: NextRequest) => {
 };
 
 export const config = {
-    matcher: ['/sign-in', '/sign-up', '/', '/account/me/:path*'],
+    matcher: ['/sign-in', '/sign-up', '/', '/account/settings'],
 };

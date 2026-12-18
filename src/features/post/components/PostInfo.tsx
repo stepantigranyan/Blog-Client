@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 
 import { PostAttributes } from '@/features/post/types';
@@ -37,7 +37,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
 
     const handleShowUser = () => {
         if (user?.id === post.author.id) {
-            router.push(ROUTES.MY_ACCOUNT);
+            router.push(ROUTES.ACCOUNT_SETTINGS);
             return;
         }
 

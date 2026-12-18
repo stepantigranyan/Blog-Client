@@ -29,8 +29,12 @@ const PublicUserAccount: FC<PublicUserAccountProps> = async ({ username }) => {
     const posts = publicProfile.posts;
 
     return (
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-            <Profile profile={profileInfo} followers={publicProfile.followers} followings={publicProfile.followings}/>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:grid-rows-1">
+            <Profile
+                profile={profileInfo}
+                followers={publicProfile.followers}
+                followings={publicProfile.followings}
+            />
             <Posts posts={posts} />
         </div>
     );

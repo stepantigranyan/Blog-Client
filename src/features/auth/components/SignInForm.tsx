@@ -33,7 +33,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 import { ROUTES } from '@config/routes';
 import { setAccessToken } from '@/http';
-import Link from "next/link";
+import Link from 'next/link';
 
 const RESET = 'RESET';
 
@@ -163,9 +163,7 @@ const SignInForm = () => {
                                 disabled={isPending || state.api.success}
                                 variant="link"
                             >
-                                <Link href={ROUTES.SIGN_UP}>
-                                    Sign up
-                                </Link>
+                                <Link href={ROUTES.SIGN_UP}>Sign up</Link>
                             </Button>
                         </p>
                     </CardFooter>
@@ -177,9 +175,7 @@ const SignInForm = () => {
                     disabled={isPending || state.api.success}
                     variant="link"
                 >
-                    <Link href={ROUTES.LANDING_PAGE}>
-                        Continue as Guest
-                    </Link>
+                    <Link href={ROUTES.LANDING_PAGE}>Continue as Guest</Link>
                 </Button>
             </div>
         </div>

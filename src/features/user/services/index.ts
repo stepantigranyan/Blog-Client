@@ -8,6 +8,7 @@ import {
     PublicInformationChangingAttributes,
     PublicProfileResponse,
     FollowsResponse,
+    SubscribersResponse,
 } from '@features/user/types';
 
 import {
@@ -284,18 +285,20 @@ export const getPublicProfile = async (username: string) => {
     }
 };
 
-export const getUserFollowings = async (userId: string) => {
+export const getUserSubscribers = async (
+    userId: string,
+    type: 'followers' | 'followings',
+    username: string
+) => {
     try {
-        const followings = await api.get<FollowsResponse>(`/follow/followings/${userId}`);
-        return followings.data;
-    } catch (error) {
-        return null;
-    }
-};
-
-export const getUserFollowers = async (userId: string) => {
-    try {
-        const followers = await api.get<FollowsResponse>(`/follow/followers/${userId}`);
+        const followers = await api.get<SubscribersResponse>(
+            `/user/${type}/${userId}`,
+            {
+                params: {
+                    username,
+                },
+            }
+        );
         return followers.data;
     } catch (error) {
         return null;
@@ -334,15 +337,19 @@ export const subscribe = async (followerId: string, followingId: string) => {
             });
         }
 
-        await api.post('/follow/subscribe', {
-            followerId,
-            followingId,
-        }, {
-            headers: {
-                Authorization: `Bearer ${newAccessToken}`,
-                Cookie: `refreshToken=${newRefreshToken}`,
+        await api.post(
+            '/follow/subscribe',
+            {
+                followerId,
+                followingId,
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${newAccessToken}`,
+                    Cookie: `refreshToken=${newRefreshToken}`,
+                },
             }
-        });
+        );
 
         return true;
     } catch (error) {
@@ -382,18 +389,22 @@ export const unsubscribe = async (followerId: string, followingId: string) => {
             });
         }
 
-        await api.post('/follow/unsubscribe', {
-            followerId,
-            followingId,
-        }, {
-            headers: {
-                Authorization: `Bearer ${newAccessToken}`,
-                Cookie: `refreshToken=${newRefreshToken}`,
+        await api.post(
+            '/follow/unsubscribe',
+            {
+                followerId,
+                followingId,
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${newAccessToken}`,
+                    Cookie: `refreshToken=${newRefreshToken}`,
+                },
             }
-        });
+        );
 
         return true;
     } catch (error) {
         return false;
     }
-}
+};

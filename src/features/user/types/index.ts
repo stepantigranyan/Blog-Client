@@ -8,8 +8,8 @@ export interface UserWithPostsAttributes extends Omit<
     'password'
 > {
     posts: PostAttributes[];
-    followers: (Omit<UserAttributes, 'password'>)[];
-    followings: (Omit<UserAttributes, 'password'>)[];
+    followers: Omit<UserAttributes, 'password'>[];
+    followings: Omit<UserAttributes, 'password'>[];
 }
 
 export interface PublicInformationChangingAttributes {
@@ -48,3 +48,8 @@ export interface Follows {
 }
 
 export type FollowsResponse = ApiResponse<Follows[], never>;
+
+export type SubscribersResponse = ApiResponse<
+    Omit<UserAttributes, 'password'>[],
+    never
+>;

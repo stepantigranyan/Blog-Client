@@ -22,7 +22,7 @@ import {
 } from '@features/user/services';
 import { ChangingPublicInformationErrorAttributes } from '@features/user/types';
 import { setAccessToken } from '@/http';
-import {toast} from "@components/ui/toast";
+import { toast } from '@components/ui/toast';
 
 const initialData = {
     values: {},

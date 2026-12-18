@@ -11,7 +11,7 @@ import { ArrowLeft, FileQuestion } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@config/routes';
-import Link from "next/link";
+import Link from 'next/link';
 
 const NotFoundPost = () => {
     const router = useRouter();

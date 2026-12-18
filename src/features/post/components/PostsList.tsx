@@ -9,7 +9,7 @@ interface PostsListProps {
 
 const PostsList: FC<PostsListProps> = ({ data }) => {
     return (
-        <div className="grid grid-cols-1 grid-rows-1 gap-4 w-full sm:grid-cols-2 sm:grid-rows-2 sm:justify-self-center lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 grid-rows-1 gap-4 w-full sm:grid-cols-2 sm:justify-self-center">
             {data &&
                 data.map((post) => (
                     <PostCard

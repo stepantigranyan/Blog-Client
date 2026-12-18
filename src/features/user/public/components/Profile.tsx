@@ -13,11 +13,15 @@ import Follow from '@features/user/public/components/Follow';
 
 interface PublicProfileProps {
     profile: Omit<UserAttributes, 'password'>;
-    followers: (Omit<UserAttributes, 'password'>)[];
-    followings: (Omit<UserAttributes, 'password'>)[];
+    followers: Omit<UserAttributes, 'password'>[];
+    followings: Omit<UserAttributes, 'password'>[];
 }
 
-const Profile: FC<PublicProfileProps> = ({ profile, followings, followers }) => {
+const Profile: FC<PublicProfileProps> = ({
+    profile,
+    followings,
+    followers,
+}) => {
     return (
         <Card className="w-full overflow-hidden border-border/60 shadow-lg">
             <div className="relative h-28 bg-gradient-to-r from-primary/20 via-primary/10 to-secondary">
@@ -26,8 +30,7 @@ const Profile: FC<PublicProfileProps> = ({ profile, followings, followers }) => 
 
             <CardContent className="relative px-6 pb-6 pt-0">
                 <div className="-mt-10 mb-4 flex items-end justify-between">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-primary to-primary/80 text-2xl font-bold tracking-wider text-primary-foreground shadow-md">
-                    </div>
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-primary to-primary/80 text-2xl font-bold tracking-wider text-primary-foreground shadow-md"></div>
                 </div>
 
                 <div className="mb-6 space-y-1 flex items-center justify-between">
@@ -41,7 +44,11 @@ const Profile: FC<PublicProfileProps> = ({ profile, followings, followers }) => 
                         </p>
                     </div>
                     <div>
-                        <Follow personId={profile.id} followers={followers.length} followings={followings.length}/>
+                        <Follow
+                            personId={profile.id}
+                            followers={followers}
+                            followings={followings}
+                        />
                     </div>
                 </div>
 

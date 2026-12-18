@@ -18,14 +18,14 @@ import { Pen } from 'lucide-react';
 
 import { formatToLongDate } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
-import Link from "next/link";
+import Link from 'next/link';
 
 interface PostItemProps {
     title: string;
     updatedAt: string;
     createdAt: string;
     slug: string;
-    onDelete: (id: string) => void;
+    onDelete?: (id: string) => void;
 }
 
 const PostItem: FC<PostItemProps> = ({
@@ -35,18 +35,18 @@ const PostItem: FC<PostItemProps> = ({
     slug,
     onDelete,
 }) => {
-    const router = useRouter();
-
     return (
         <Item variant="outline">
             <ItemContent>
-                <ItemTitle>{title}</ItemTitle>
+                <ItemTitle>
+                    <Link href={ROUTES.ONE_POST_PAGE(slug)} className='hover:underline'>{title}</Link>
+                </ItemTitle>
                 <ItemDescription>
                     {createdAt === updatedAt ? 'Created at ' : 'Updated at '}
                     {formatToLongDate(updatedAt)}
                 </ItemDescription>
             </ItemContent>
-            <ItemActions>
+            { onDelete && <ItemActions>
                 <Button
                     className="cursor-pointer"
                     size="icon"
@@ -58,7 +58,7 @@ const PostItem: FC<PostItemProps> = ({
                     </Link>
                 </Button>
                 <PostDeleteDialog slug={slug} onDelete={onDelete} />
-            </ItemActions>
+            </ItemActions>}
         </Item>
     );
 };

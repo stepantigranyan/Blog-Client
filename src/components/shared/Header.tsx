@@ -1,22 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/auth.context';
-
 import Wrapper from '@components/shared/Wrapper';
 
 import { PenLine } from 'lucide-react';
 
 import { ROUTES } from '@config/routes';
 import Navbar from '@components/shared/Navbar';
-import Link from "next/link";
+import Link from 'next/link';
 
 const Header = () => {
-    const { visibility, loading } = useAuth();
-    const router = useRouter();
-
     return (
-        <header className="shadow-sm sticky top-0 left-0 rigth-0 bg-white">
+        <header className="shadow-sm sticky top-0 left-0 rigth-0 bg-white z-100">
             <Wrapper>
                 <div className="w-full h-15 flex items-center justify-between">
                     <Link
@@ -30,17 +24,7 @@ const Header = () => {
                     </Link>
 
                     <ul className="flex items-center h-full">
-                        {loading ? (
-                            <>
-                                <div />
-                                <div />
-                                <div />
-                            </>
-                        ) : (
-                            <Navbar
-                                visibility={visibility}
-                            />
-                        )}
+                        <Navbar />
                     </ul>
                 </div>
             </Wrapper>

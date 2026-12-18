@@ -4,12 +4,12 @@ import { Separator } from '@components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs';
 
 import MyPosts from '@features/post/components/MyPosts';
-import Profile from '@features/user/my/Profile';
-import EditProfile from '@features/user/my/EditProfile';
-import Security from '@features/user/my/Security';
-import UsersList from "@features/user/my/UsersList";
+import Profile from '@features/user/my/components/Profile';
+import EditProfile from '@features/user/my/components/EditProfile';
+import Security from '@features/user/my/components/Security';
+import UsersList from '@features/user/my/components/UsersList';
 
-const MyAccount = () => {
+const Settings = () => {
     return (
         <div className="mx-auto max-w-3xl py-10 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -53,15 +53,15 @@ const MyAccount = () => {
                 </TabsContent>
 
                 <TabsContent value="followers" className="space-y-6">
-                    <UsersList />
+                    <UsersList type="followings" />
                 </TabsContent>
 
                 <TabsContent value="following" className="space-y-6">
-                    <Security />
+                    <UsersList type="followers" />
                 </TabsContent>
             </Tabs>
         </div>
     );
 };
 
-export default MyAccount;
+export default Settings;

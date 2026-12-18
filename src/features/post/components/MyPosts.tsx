@@ -13,11 +13,10 @@ import { Separator } from '@components/ui/separator';
 import { Button } from '@components/ui/button';
 
 import { ROUTES } from '@config/routes';
-import Link from "next/link";
-import {Plus} from "lucide-react";
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
 
 const MyPosts = () => {
-
     const [posts, setPosts] = useState<MyPostsResponse | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
 

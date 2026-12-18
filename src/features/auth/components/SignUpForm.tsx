@@ -34,7 +34,7 @@ import { Label } from '@/components/ui/label';
 import { Eye, EyeOff } from 'lucide-react';
 import { ROUTES } from '@config/routes';
 import { setAccessToken } from '@/http';
-import Link from "next/link";
+import Link from 'next/link';
 
 const RESET = 'RESET';
 
@@ -324,10 +324,7 @@ const SignUpForm = () => {
                                 disabled={isPending || state.api.success}
                                 variant="link"
                             >
-                                <Link href={ROUTES.SIGN_IN}>
-                                    Sign in
-                                </Link>
-
+                                <Link href={ROUTES.SIGN_IN}>Sign in</Link>
                             </Button>
                         </p>
                     </CardFooter>
@@ -339,9 +336,7 @@ const SignUpForm = () => {
                     disabled={isPending || state.api.success}
                     variant="link"
                 >
-                    <Link href={ROUTES.LANDING_PAGE}>
-                        Continue as Guest
-                    </Link>
+                    <Link href={ROUTES.LANDING_PAGE}>Continue as Guest</Link>
                 </Button>
             </div>
         </div>

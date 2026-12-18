@@ -13,7 +13,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { ROUTES } from '@config/routes';
-import Link from "next/link";
+import Link from 'next/link';
 
 const NoEditAccessPost = () => {
     const router = useRouter();
@@ -39,10 +39,7 @@ const NoEditAccessPost = () => {
                 </CardContent>
 
                 <CardFooter className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-                    <Button
-                        variant="outline"
-                        className="w-full sm:w-auto"
-                    >
+                    <Button variant="outline" className="w-full sm:w-auto">
                         <Link href={ROUTES.ALL_POSTS_PAGE}>
                             Go To All Posts
                             <ArrowLeft className="mr-2 h-4 w-4" />

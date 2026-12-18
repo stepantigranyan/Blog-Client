@@ -14,7 +14,7 @@ import {
 
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@config/routes';
-import Link from "next/link";
+import Link from 'next/link';
 
 const MyPostsEmpty = () => {
     const router = useRouter();
@@ -33,9 +33,7 @@ const MyPostsEmpty = () => {
             </EmptyHeader>
             <EmptyContent className="flex-row justify-center gap-2">
                 <Button>
-                    <Link href={ROUTES.NEW_POST_PAGE}>
-                        Create Post
-                    </Link>
+                    <Link href={ROUTES.NEW_POST_PAGE}>Create Post</Link>
                 </Button>
             </EmptyContent>
         </Empty>
