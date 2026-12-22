@@ -1,13 +1,13 @@
 import { api } from '@/http';
 
 import {
-    AllPostsResponse,
-    DeletedPostResponse,
+    AllPostsResponse, CommentResponse, CommentsResponse,
+    DeletedPostResponse, LikedPostResponse,
     OnePostResponse,
     PostCreationAttributes,
     PostsSearchParams,
 } from '@features/post/types';
-import { isAxiosError } from 'axios';
+import {isAxiosError} from "axios";
 
 export interface CreatePostAttributes {
     values: PostCreationAttributes;
@@ -174,5 +174,61 @@ export const removeLikePost = async (postId: string) => {
         return true
     } catch (error) {
         return false;
+    }
+}
+
+export const getLikedPosts = async (currentPage: number) => {
+    try {
+        const response =  await api.get<LikedPostResponse>(`/post/liked`,  {
+            params: {
+                offset: (currentPage - 1) * 4,
+            },
+            withCredentials: true,
+        });
+
+        console.log('asasasasas')
+        return response.data;
+    } catch (error) {
+        return null;
+    }
+}
+
+export const getComments = async (postId: string, offset: number) => {
+    try {
+        const response = await api.get<CommentsResponse>(`/comment/${postId}`, {
+            params: {
+                offset,
+            }
+        });
+
+
+        return response.data;
+    } catch (error) {
+        console.log(error);
+
+        return null;
+    }
+}
+
+export const writeComment = async (content: string, postId: string, parentId?: string) => {
+    try {
+        const response = await api.post<CommentResponse>(`/comment`, {
+            content: content,
+            postId,
+            parentId,
+        }, { withCredentials: true });
+
+        return response.data;
+    } catch (error) {
+
+        return null;
+    }
+}
+
+export const deleteComment = async (id: string) => {
+    try {
+        await api.delete(`/comment/${id}`, { withCredentials: true });
+    } catch (error) {
+        return null;
     }
 }

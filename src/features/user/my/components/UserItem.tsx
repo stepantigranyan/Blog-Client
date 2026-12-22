@@ -17,12 +17,10 @@ import { ROUTES } from '@config/routes';
 import { UserAttributes } from '@features/auth/types';
 import { useAuth } from '@/context/auth.context';
 
+import { getInitials } from '@/lib/utils'
+
 interface UserItemProps {
     person: Omit<UserAttributes, 'password'>;
-}
-
-function getInitials(user: Omit<UserAttributes, 'password'>): string {
-    return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
 }
 
 const UserItem: FC<UserItemProps> = ({ person }) => {

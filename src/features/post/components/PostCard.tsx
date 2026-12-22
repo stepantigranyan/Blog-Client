@@ -19,7 +19,8 @@ import {formatToLongDate} from '@features/post/utils';
 import { ROUTES } from '@config/routes';
 import { Button } from '@components/ui/button';
 import Link from 'next/link';
-import Likes from "@features/post/components/Likes";
+import PostLikes from "@features/post/components/PostLikes";
+import PostCommentsDialog from "@features/post/components/PostCommentsDialog";
 
 const PostCard: FC<PostCardAttributes> = ({
     id,
@@ -28,7 +29,8 @@ const PostCard: FC<PostCardAttributes> = ({
     author,
     slug,
     createdAt,
-    likes
+    likes,
+    comments
 }) => {
     return (
         <Card className="h-60 flex flex-col justify-between transition-shadow hover:shadow-md">
@@ -67,7 +69,10 @@ const PostCard: FC<PostCardAttributes> = ({
 
             <CardFooter>
                 <div className='flex items-center justify-between w-full'>
-                    <Likes likes={likes} postId={id}/>
+                    <div className='flex items-center gap-x-5'>
+                        <PostLikes likes={likes} postId={id}/>
+                        <PostCommentsDialog comments={comments} postId={id}/>
+                    </div>
                     <Button variant="secondary" size="sm" className="ml-auto gap-1">
                         <Link className='size-full flex items-center gap-x-1' href={ROUTES.ONE_POST_PAGE(slug)}>
                             <span>Read post</span>

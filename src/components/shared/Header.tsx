@@ -10,7 +10,7 @@ import Link from 'next/link';
 
 const Header = () => {
     return (
-        <header className="shadow-sm sticky top-0 left-0 rigth-0 bg-white z-100">
+        <header className="shadow-sm sticky top-0 left-0 rigth-0 bg-white z-10">
             <Wrapper>
                 <div className="w-full h-15 flex items-center justify-between">
                     <Link

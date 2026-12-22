@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { ROUTES } from '@config/routes';
-import { AlignRight, PlusCircle, UserCircle, LogIn, Home, User, Settings, LogOut } from 'lucide-react';
+import {AlignRight, PlusCircle, UserCircle, LogIn, Home, User, Settings, LogOut, Heart} from 'lucide-react';
 
 import {
     DropdownMenu,
@@ -98,6 +98,15 @@ const Navbar = () => {
                                 >
                                     <span>Settings</span>
                                     <Settings />
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                                <Link
+                                    className="w-full flex items-center justify-between"
+                                    href={ROUTES.ACCOUNT_LIKES}
+                                >
+                                    <span>Likes</span>
+                                    <Heart />
                                 </Link>
                             </DropdownMenuItem>
                         </DropdownMenuGroup>

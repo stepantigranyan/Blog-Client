@@ -11,7 +11,7 @@ interface LikeProps {
     postId: string;
 }
 
-const Likes: FC<LikeProps> = ({ likes, postId }) => {
+const PostLikes: FC<LikeProps> = ({ likes, postId }) => {
     const { user } = useAuth();
     const [likesCount, setLikesCount] = useState<number>(likes.length)
     const [loading, setLoading] = useState<boolean>(false);
@@ -41,10 +41,10 @@ const Likes: FC<LikeProps> = ({ likes, postId }) => {
 
     return (
         <div className='flex items-center gap-x-1'>
-            <Heart onClick={() => !loading ?  liked ? handleRemoveLike() : handleLike() : null} className={`size-4 cursor-pointer ${liked && 'text-destructive fill-destructive'}`}/>
+            <Heart onClick={() => user ?  liked ? handleRemoveLike() : handleLike() : null} className={`size-4 cursor-pointer ${liked && 'text-destructive fill-destructive'}`}/>
             <span className='font-bold'>{likesCount}</span>
         </div>
     )
 };
 
-export default Likes;
+export default PostLikes;

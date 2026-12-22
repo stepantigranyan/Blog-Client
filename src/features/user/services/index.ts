@@ -1,13 +1,16 @@
 'use server';
 
+import { cookies } from 'next/headers';
+import { isAxiosError } from 'axios';
+import { formatFieldErrors } from '@/lib/utils';
 import { api } from '@/http';
+
 import {
     ChangeSecureInformationResponse,
     ChangingPublicInformationResponseAttributes,
     SecureInformationChangingAttributes,
     PublicInformationChangingAttributes,
     PublicProfileResponse,
-    FollowsResponse,
     SubscribersResponse,
 } from '@features/user/types';
 
@@ -26,10 +29,6 @@ export interface ChangeSecureInformationAttributes {
     values: SecureInformationChangingAttributes;
     api: ChangeSecureInformationResponse;
 }
-
-import { cookies } from 'next/headers';
-import { isAxiosError } from 'axios';
-import { formatFieldErrors } from '@/lib/utils';
 
 export const changePublicInformation = async (
     prevState: ChangePublicInformationAttributes,

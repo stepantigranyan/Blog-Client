@@ -16,7 +16,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import Likes from "@features/post/components/Likes";
+import PostLikes from "@features/post/components/PostLikes";
 
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
@@ -97,7 +97,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                 </CardContent>
 
                 <CardFooter className="flex justify-between py-4 text-xs text-muted-foreground">
-                    <Likes likes={post.likes} postId={post.id}/>
+                    <PostLikes likes={post.likes} postId={post.id}/>
                     <span>
                         Published By{' '}
                         <span

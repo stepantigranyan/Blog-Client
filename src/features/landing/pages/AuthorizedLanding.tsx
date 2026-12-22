@@ -75,6 +75,7 @@ const AuthorizedLanding = () => {
                                 slug={post.slug}
                                 createdAt={post.createdAt}
                                 author={post.author}
+                                comments={post.comments}
                                 likes={post.likes}
                             />
                         ))}

@@ -12,6 +12,8 @@ interface PostInfoPageProps {
 const PostIfoPage: FC<PostInfoPageProps> = async ({ slug }) => {
     const data = await getOnePost(slug);
 
+    console.log(data);
+
     if (!data) {
         notFound();
     }

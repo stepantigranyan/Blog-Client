@@ -4,7 +4,6 @@ import { Separator } from '@components/ui/separator';
 
 import EditProfile from '@features/user/my/components/EditProfile';
 import Security from '@features/user/my/components/Security';
-import Delete from "@features/user/my/components/Delete";
 
 const Settings = () => {
     return (
@@ -26,7 +25,6 @@ const Settings = () => {
             <div className='grid grid-cols-1 gap-5 w-full'>
                 <EditProfile />
                 <Security />
-                <Delete />
             </div>
         </div>
     );

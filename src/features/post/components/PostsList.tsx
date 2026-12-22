@@ -20,6 +20,7 @@ const PostsList: FC<PostsListProps> = ({ data }) => {
                         description={post.description}
                         slug={post.slug}
                         likes={post.likes}
+                        comments={post.comments}
                         createdAt={post.createdAt}
                     />
                 ))}
