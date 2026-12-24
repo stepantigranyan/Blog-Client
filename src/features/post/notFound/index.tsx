@@ -42,9 +42,7 @@ const NotFoundPost = () => {
             </CardContent>
 
             <CardFooter className="justify-center">
-                <Button
-                    className="w-full sm:w-auto"
-                >
+                <Button className="w-full sm:w-auto">
                     <Link href={ROUTES.ALL_POSTS_PAGE}>
                         Back
                         <ArrowLeft className="mr-2 h-4 w-4" />

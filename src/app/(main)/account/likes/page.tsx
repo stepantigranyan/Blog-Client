@@ -1,7 +1,7 @@
-import Likes from "@features/user/my/components/Likes";
+import Likes from '@features/user/my/components/Likes';
 
 const LikesPage = () => {
-    return <Likes />
+    return <Likes />;
 };
 
 export default LikesPage;

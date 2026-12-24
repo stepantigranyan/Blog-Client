@@ -1,7 +1,17 @@
 import Link from 'next/link';
 
 import { ROUTES } from '@config/routes';
-import {AlignRight, PlusCircle, UserCircle, LogIn, Home, User, Settings, LogOut, Heart} from 'lucide-react';
+import {
+    AlignRight,
+    PlusCircle,
+    UserCircle,
+    LogIn,
+    Home,
+    User,
+    Settings,
+    LogOut,
+    Heart,
+} from 'lucide-react';
 
 import {
     DropdownMenu,
@@ -16,7 +26,7 @@ import { Button } from '@components/ui/button';
 import { setAccessToken } from '@/http';
 import { logout } from '@features/auth/services';
 import { useAuth } from '@/context/auth.context';
-import {redirect} from "next/navigation";
+import { redirect } from 'next/navigation';
 
 const Navbar = () => {
     const { user, visibility, loading } = useAuth();

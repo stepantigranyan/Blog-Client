@@ -16,13 +16,14 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import PostLikes from "@features/post/components/PostLikes";
+import PostLikes from '@features/post/components/PostLikes';
 
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 
-import { formatToLongDate, readingTimeMinutes } from '@features/post/utils';
+import { readingTimeMinutes } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
 import { useAuth } from '@/context/auth.context';
+import { formatToLongDate } from '@/lib/utils';
 
 interface PostInfoProps {
     post: PostAttributes;
@@ -58,9 +59,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                                 onClick={handleBack}
                             >
                                 <ArrowLeft className="h-4 w-4" />
-                                <span className="hidden sm:block">
-                                    Back
-                                </span>
+                                <span className="hidden sm:block">Back</span>
                             </Button>
                         </div>
 
@@ -97,7 +96,7 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                 </CardContent>
 
                 <CardFooter className="flex justify-between py-4 text-xs text-muted-foreground">
-                    <PostLikes likes={post.likes} postId={post.id}/>
+                    <PostLikes likes={post.likesCount} postId={post.id} />
                     <span>
                         Published By{' '}
                         <span

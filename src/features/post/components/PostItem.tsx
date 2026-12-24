@@ -15,7 +15,7 @@ import PostDeleteDialog from '@features/post/components/PostDeleteDialog';
 
 import { Pen } from 'lucide-react';
 
-import {formatToLongDate, timeAgo} from '@features/post/utils';
+import { timeAgo } from '@features/post/utils';
 import { ROUTES } from '@config/routes';
 import Link from 'next/link';
 
@@ -58,7 +58,10 @@ const PostItem: FC<PostItemProps> = ({
                         variant="outline"
                         aria-label="Invite"
                     >
-                        <Link href={ROUTES.EDIT_POST_PAGE(slug)} className='size-full flex items-center justify-center'>
+                        <Link
+                            href={ROUTES.EDIT_POST_PAGE(slug)}
+                            className="size-full flex items-center justify-center"
+                        >
                             <Pen />
                         </Link>
                     </Button>

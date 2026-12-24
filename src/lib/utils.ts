@@ -1,5 +1,5 @@
 import { ZodError } from 'zod';
-import {UserAttributes} from "@features/auth/types";
+import { UserAttributes } from '@features/auth/types';
 export { cn } from 'cn';
 
 export const debounce = <T extends (...args: any) => any>(
@@ -19,6 +19,21 @@ export const debounce = <T extends (...args: any) => any>(
     };
 };
 
+export const formatToLongDate = (isoString?: string, locale = 'en-US') => {
+    if (!isoString) {
+        return '';
+    }
+
+    const date = Date.parse(isoString);
+
+    return new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+    }).format(date);
+};
+
 export const formatFieldErrors = (error: ZodError): Record<string, string> => {
     const errors: Record<string, string> = {};
 
@@ -31,7 +46,6 @@ export const formatFieldErrors = (error: ZodError): Record<string, string> => {
 
     return errors;
 };
-export const getInitials = (user: Omit<UserAttributes, 'password'>) => {
-    return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
-}
-
+export const getInitials = (firstName: string, lastName: string) => {
+    return `${firstName[0]}${lastName[0]}`.toUpperCase();
+};

@@ -1,9 +1,9 @@
 'use client';
 
-import {FC, useState} from 'react';
+import { FC, useState } from 'react';
 
 import PostItem from '@features/post/components/PostItem';
-import PostsLoading from "@features/user/public/loadings/PostsLoading";
+import PostsLoading from '@features/user/public/loadings/PostsLoading';
 
 import { Card, CardContent } from '@components/ui/card';
 import { Badge } from '@components/ui/badge';
@@ -21,7 +21,6 @@ interface UserPostsProps {
     personId: string;
 }
 
-
 const Posts: FC<UserPostsProps> = ({ posts, personId }) => {
     const { user } = useAuth();
     const [existingPosts, setExistingPosts] = useState<PostAttributes[]>(posts);
@@ -31,7 +30,9 @@ const Posts: FC<UserPostsProps> = ({ posts, personId }) => {
         try {
             setLoading(true);
             await deletePost(slug);
-            setExistingPosts((prev) => (prev.filter((post) => post.slug !== slug)));
+            setExistingPosts((prev) =>
+                prev.filter((post) => post.slug !== slug)
+            );
         } catch (error) {
             return null;
         } finally {
@@ -55,8 +56,7 @@ const Posts: FC<UserPostsProps> = ({ posts, personId }) => {
 
             {loading ? (
                 <PostsLoading />
-                ) :
-                existingPosts.length === 0 ? (
+            ) : existingPosts.length === 0 ? (
                 <Card className="border-dashed border-border/60 bg-muted/20 shadow-lg">
                     <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-background text-muted-foreground shadow-xs">

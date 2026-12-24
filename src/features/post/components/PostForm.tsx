@@ -35,7 +35,7 @@ import {
     PostCreationAttributes,
     PostCreationAttributesErrors,
 } from '@features/post/types';
-import {ROUTES} from "@config/routes";
+import { ROUTES } from '@config/routes';
 
 const RESET = 'RESET';
 
@@ -103,7 +103,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
     };
 
     return (
-        <div className='w-full'>
+        <div className="w-full">
             <Card className="flex flex-col gap-y-5 min-h-100">
                 <CardHeader>
                     <CardTitle>
@@ -150,7 +150,7 @@ const PostForm: FC<PostFormProps> = ({ initialData, slug }) => {
                                 defaultValue={state?.values?.description ?? ''}
                                 disabled={isPending || state.api.success}
                                 aria-invalid={!!errors?.description}
-                                className='field-sizing-x-fixed min-h-22 resize-none break-all'
+                                className="field-sizing-x-fixed min-h-22 resize-none break-all"
                             />
                             {errors?.description && (
                                 <p className="text-sm font-medium text-destructive">

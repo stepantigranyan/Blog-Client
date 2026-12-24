@@ -278,8 +278,10 @@ export const getPublicProfile = async (username: string) => {
         const response = await api.get<PublicProfileResponse>(
             `/user/${username}`
         );
+
         return response.data.data;
     } catch (error) {
+        console.error(error);
         return null;
     }
 };

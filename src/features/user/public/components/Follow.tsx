@@ -13,8 +13,8 @@ import UsersPopup from '@features/user/public/components/UsersPopup';
 
 interface FollowProps {
     personId: string;
-    followers: Omit<UserAttributes, 'password'>[];
-    followings: Omit<UserAttributes, 'password'>[];
+    followers: number;
+    followings: number;
 }
 
 const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
@@ -24,21 +24,25 @@ const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
     const [followed, setFollowed] = useState<boolean | null>(null);
 
     useEffect(() => {
-        const checkFollow = async () => {
-            try {
-                setLoading(true);
-                setFollowed(
-                    user
-                        ? followers.some((follow) => follow.id === user.id)
-                        : null
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
 
-        checkFollow();
-    }, [pathname, user]);
+    }, []);
+
+    // useEffect(() => {
+    //     const checkFollow = async () => {
+    //         try {
+    //             setLoading(true);
+    //             setFollowed(
+    //                 user
+    //                     ? followers.some((follow) => follow.id === user.id)
+    //                     : null
+    //             );
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     };
+    //
+    //     checkFollow();
+    // }, [pathname, user]);
 
     const handleSubscribe = async (followerId: string, followingId: string) => {
         setLoading(true);
@@ -60,8 +64,8 @@ const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center gap-x-5">
-                <UsersPopup type="followers" users={followers} />
-                <UsersPopup type="following" users={followings} />
+                <UsersPopup type="followers" count={followers} />
+                <UsersPopup type="following" count={followings} />
             </div>
             {user && user.id !== personId ? (
                 followed !== null ? (

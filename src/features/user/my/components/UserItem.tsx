@@ -17,7 +17,7 @@ import { ROUTES } from '@config/routes';
 import { UserAttributes } from '@features/auth/types';
 import { useAuth } from '@/context/auth.context';
 
-import { getInitials } from '@/lib/utils'
+import { getInitials } from '@/lib/utils';
 
 interface UserItemProps {
     person: Omit<UserAttributes, 'password'>;
@@ -30,7 +30,7 @@ const UserItem: FC<UserItemProps> = ({ person }) => {
             <ItemMedia>
                 <Avatar className="size-10">
                     <AvatarFallback className="text-xs font-medium">
-                        {getInitials(person)}
+                        {getInitials(person.firstName, person.lastName)}
                     </AvatarFallback>
                 </Avatar>
             </ItemMedia>

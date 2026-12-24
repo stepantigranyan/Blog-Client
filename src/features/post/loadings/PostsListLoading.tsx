@@ -7,10 +7,6 @@ const PostsListLoading = () => {
             <PostCardLoading />
             <PostCardLoading />
             <PostCardLoading />
-            <PostCardLoading />
-            <PostCardLoading />
-            <PostCardLoading />
-            <PostCardLoading />
         </div>
     );
 };

@@ -1,13 +1,17 @@
 import { api } from '@/http';
 
 import {
-    AllPostsResponse, CommentResponse, CommentsResponse,
-    DeletedPostResponse, LikedPostResponse,
+    AllPostsResponse,
+    CommentResponse,
+    CommentsResponse,
+    CommentWithAuthorAttributes,
+    DeletedPostResponse,
+    LikedPostResponse,
     OnePostResponse,
     PostCreationAttributes,
     PostsSearchParams,
 } from '@features/post/types';
-import {isAxiosError} from "axios";
+import { isAxiosError } from 'axios';
 
 export interface CreatePostAttributes {
     values: PostCreationAttributes;
@@ -151,79 +155,105 @@ export const deletePost = async (slug: string) => {
 
 export const likePost = async (postId: string) => {
     try {
-        await api.post(`/post/like`, {
-            postId: postId,
-        }, {
-            withCredentials: true,
-        });
+        await api.post(
+            `/post/like`,
+            {
+                postId: postId,
+            },
+            {
+                withCredentials: true,
+            }
+        );
 
-        return true
+        return true;
     } catch (error) {
         return false;
     }
-}
+};
 
 export const removeLikePost = async (postId: string) => {
     try {
-        await api.post(`/post/removeLike`, {
-            postId: postId,
-        }, {
-            withCredentials: true,
-        });
+        await api.post(
+            `/post/removeLike`,
+            {
+                postId: postId,
+            },
+            {
+                withCredentials: true,
+            }
+        );
 
-        return true
+        return true;
     } catch (error) {
         return false;
     }
-}
+};
 
 export const getLikedPosts = async (currentPage: number) => {
     try {
-        const response =  await api.get<LikedPostResponse>(`/post/liked`,  {
+        const response = await api.get<LikedPostResponse>(`/post/liked`, {
             params: {
                 offset: (currentPage - 1) * 4,
             },
             withCredentials: true,
         });
-
-        console.log('asasasasas')
         return response.data;
     } catch (error) {
         return null;
     }
-}
+};
 
 export const getComments = async (postId: string, offset: number) => {
     try {
         const response = await api.get<CommentsResponse>(`/comment/${postId}`, {
             params: {
                 offset,
-            }
+            },
         });
 
-
         return response.data;
     } catch (error) {
-        console.log(error);
-
         return null;
     }
-}
+};
 
-export const writeComment = async (content: string, postId: string, parentId?: string) => {
+export const writeComment = async (
+    content: string,
+    postId: string,
+    parentId?: string
+) => {
     try {
-        const response = await api.post<CommentResponse>(`/comment`, {
-            content: content,
-            postId,
-            parentId,
-        }, { withCredentials: true });
+        const response = await api.post<CommentResponse>(
+            `/comment`,
+            {
+                content: content,
+                postId,
+                parentId,
+            },
+            { withCredentials: true }
+        );
 
         return response.data;
     } catch (error) {
-
         return null;
     }
-}
+};
+
+export const editComment = async (content: string, commentId: string) => {
+    try {
+        const response = await api.put<CommentResponse>(
+            `/comment/${commentId}`,
+            {
+                content,
+            },
+            { withCredentials: true }
+        );
+
+        return response.data;
+    } catch (error) {
+        return null;
+    }
+};
 
 export const deleteComment = async (id: string) => {
     try {
@@ -231,4 +261,32 @@ export const deleteComment = async (id: string) => {
     } catch (error) {
         return null;
     }
-}
+};
+
+export const checkLike = async (postId: string) => {
+    try {
+        const { data } = await api.get(`/post/checkLike/${postId}`, {
+            withCredentials: true,
+        });
+        return data.data as boolean;
+    } catch (error) {
+        return false;
+    }
+};
+
+export const getReplies = async (postId: string, offset: number) => {
+    try {
+        const { data } = await api.get<CommentsResponse>(
+            `/comment/replies/${postId}`,
+            {
+                params: {
+                    offset,
+                },
+            }
+        );
+
+        return data;
+    } catch (error) {
+        return null;
+    }
+};

@@ -1,5 +1,5 @@
 import { ApiResponse } from '@/types';
-import {UserAttributes} from "@features/auth/types";
+import { UserAttributes } from '@features/auth/types';
 
 export interface PostsSearchParams {
     page?: string;
@@ -26,8 +26,7 @@ export interface CommentAttributes {
 
 export interface CommentWithAuthorAttributes extends CommentAttributes {
     author: UserAttributes;
-    post: PostLikesAttributes;
-    replies: CommentAttributes[];
+    repliesCount: number;
 }
 
 export interface PostAttributes {
@@ -42,11 +41,13 @@ export interface PostAttributes {
     author: {
         id: string;
         username: string;
+        firstName: string;
+        lastName: string;
     };
 
-    comments: CommentAttributes[];
+    commentsCount: number;
 
-    likes: PostLikesAttributes[];
+    likesCount: number;
 
     userId: string;
 
@@ -67,8 +68,14 @@ export interface AllPostsAttributes {
 export type AllPostsResponse = ApiResponse<AllPostsAttributes, never>;
 export type OnePostResponse = ApiResponse<PostAttributes, never>;
 export type DeletedPostResponse = ApiResponse<never, never>;
-export type LikedPostResponse = ApiResponse<{ rows: ({ post: PostAttributes })[], count: number}, never>;
-export type CommentsResponse = ApiResponse<{ rows: CommentWithAuthorAttributes[], count: number }, never>;
+export type LikedPostResponse = ApiResponse<
+    { rows: { post: PostAttributes }[]; count: number },
+    never
+>;
+export type CommentsResponse = ApiResponse<
+    { rows: CommentWithAuthorAttributes[]; count: number },
+    never
+>;
 export type CommentResponse = ApiResponse<CommentWithAuthorAttributes, never>;
 
 export interface PostCreationAttributes {

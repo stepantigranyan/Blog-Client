@@ -22,7 +22,7 @@ const Settings = () => {
 
             <Separator />
 
-            <div className='grid grid-cols-1 gap-5 w-full'>
+            <div className="grid grid-cols-1 gap-5 w-full">
                 <EditProfile />
                 <Security />
             </div>
