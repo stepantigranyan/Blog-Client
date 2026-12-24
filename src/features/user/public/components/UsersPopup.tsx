@@ -10,42 +10,73 @@ import {
 import { UserAttributes } from '@features/auth/types';
 import { ScrollArea } from '@components/ui/scroll-area';
 import { Search, Users } from 'lucide-react';
-import UserItem from '@features/user/my/components/UserItem';
+import UserItem from '@features/user/public/components/UserItem';
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from '@components/ui/input-group';
+import { getUserSubscribers } from '@features/user/services';
+import { Spinner } from '@components/ui/spinner';
 
 interface UserPopupProps {
-    type: 'followers' | 'following';
+    type: 'followers' | 'followings';
     count: number;
+    userId: string;
+    open: boolean;
+    setOpen: (open: boolean) => void;
 }
 
-const UsersPopup: FC<UserPopupProps> = ({ type, count }) => {
-    // const [showedUsers, setShowedUsers] =
-    //     useState<Omit<UserAttributes, 'password'>[]>(users);
-    // const [search, setSearch] = useState<string>('');
-    //
-    // useEffect(() => {
-    //     const delay = search ? 0 : 1000;
-    //
-    //     const timer = setTimeout(() => {
-    //         setShowedUsers(
-    //             users.filter((x) => x.username.includes(search.toLowerCase()))
-    //         );
-    //     }, delay);
-    //
-    //     return () => clearTimeout(timer);
-    // }, [search]);
-    //
-    // const handleSearch = (event: { target: { value: string } }) => {
-    //     const { value } = event.target;
-    //     setSearch(value);
-    // };
+const UsersPopup: FC<UserPopupProps> = ({
+    type,
+    count,
+    userId,
+    open,
+    setOpen,
+}) => {
+    const [users, setUsers] = useState<Omit<UserAttributes, 'password'>[]>([]);
+    const [search, setSearch] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(true);
+
+    useEffect(() => {
+        if (!open) return;
+
+        let ignore = false;
+        const delay = search ? 1000 : 0;
+
+        const getUsers = async () => {
+            setLoading(true);
+            try {
+                const result = await getUserSubscribers(userId, type, search);
+                if (!ignore) {
+                    setUsers(result ?? []);
+                }
+            } catch (error) {
+                if (!ignore) {
+                    setUsers([]);
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        const timer = setTimeout(getUsers, delay);
+
+        return () => {
+            ignore = true;
+            clearTimeout(timer);
+        };
+    }, [search, type, userId, open]);
+
+    const handleSearch = (event: { target: { value: string } }) => {
+        const { value } = event.target;
+        setSearch(value);
+    };
 
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
                 render={
                     <button className="flex flex-col cursor-pointer">
@@ -66,34 +97,36 @@ const UsersPopup: FC<UserPopupProps> = ({ type, count }) => {
                         <InputGroupAddon>
                             <Search />
                         </InputGroupAddon>
-                        {/*<InputGroupInput*/}
-                        {/*    onChange={handleSearch}*/}
-                        {/*    value={search}*/}
-                        {/*    placeholder="Search"*/}
-                        {/*/>*/}
+                        <InputGroupInput
+                            onChange={handleSearch}
+                            value={search}
+                            placeholder="Search"
+                        />
                     </InputGroup>
                 </DialogHeader>
 
                 <ScrollArea className="max-h-[320px] pr-3">
-                    {/*{showedUsers.length === 0 ? (*/}
-                    {/*    <div className="flex flex-col items-center justify-center  py-8 text-center">*/}
-                    {/*        <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">*/}
-                    {/*            <Users className="h-5 w-5" />*/}
-                    {/*        </div>*/}
-                    {/*        <p className="text-sm font-medium">*/}
-                    {/*            No users found*/}
-                    {/*        </p>*/}
-                    {/*        <p className="text-xs text-muted-foreground">*/}
-                    {/*            There is nobody in this list yet.*/}
-                    {/*        </p>*/}
-                    {/*    </div>*/}
-                    {/*) : (*/}
-                    {/*    <div className="flex flex-col gap-y-2">*/}
-                    {/*        {showedUsers.map((user) => (*/}
-                    {/*            <UserItem person={user} key={user.id} />*/}
-                    {/*        ))}*/}
-                    {/*    </div>*/}
-                    {/*)}*/}
+                    {loading ? (
+                        <Spinner />
+                    ) : users.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center  py-8 text-center">
+                            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                                <Users className="h-5 w-5" />
+                            </div>
+                            <p className="text-sm font-medium">
+                                No users found
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                There is nobody in this list yet.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col gap-y-2">
+                            {users.map((user) => (
+                                <UserItem person={user} key={user.id} />
+                            ))}
+                        </div>
+                    )}
                 </ScrollArea>
             </DialogContent>
         </Dialog>

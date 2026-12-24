@@ -68,10 +68,7 @@ export interface AllPostsAttributes {
 export type AllPostsResponse = ApiResponse<AllPostsAttributes, never>;
 export type OnePostResponse = ApiResponse<PostAttributes, never>;
 export type DeletedPostResponse = ApiResponse<never, never>;
-export type LikedPostResponse = ApiResponse<
-    { rows: { post: PostAttributes }[]; count: number },
-    never
->;
+
 export type CommentsResponse = ApiResponse<
     { rows: CommentWithAuthorAttributes[]; count: number },
     never

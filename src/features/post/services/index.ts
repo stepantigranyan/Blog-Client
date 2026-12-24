@@ -4,9 +4,7 @@ import {
     AllPostsResponse,
     CommentResponse,
     CommentsResponse,
-    CommentWithAuthorAttributes,
     DeletedPostResponse,
-    LikedPostResponse,
     OnePostResponse,
     PostCreationAttributes,
     PostsSearchParams,
@@ -191,7 +189,7 @@ export const removeLikePost = async (postId: string) => {
 
 export const getLikedPosts = async (currentPage: number) => {
     try {
-        const response = await api.get<LikedPostResponse>(`/post/liked`, {
+        const response = await api.get<AllPostsResponse>(`/post/liked`, {
             params: {
                 offset: (currentPage - 1) * 4,
             },

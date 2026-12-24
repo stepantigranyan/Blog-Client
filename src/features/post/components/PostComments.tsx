@@ -160,9 +160,7 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
         <div className="space-y-6">
             <div className="flex items-center gap-2">
                 <MessageSquare className="h-5 w-5" />
-                <h3 className="text-lg font-semibold">
-                    Comments
-                </h3>
+                <h3 className="text-lg font-semibold">Comments</h3>
             </div>
 
             <div className="space-y-3">
@@ -173,7 +171,7 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
                             onChange={(e) => setTextAreaValue(e.target.value)}
                             disabled={loading}
                             ref={textAreaRef}
-                            placeholder='Write a comment...'
+                            placeholder="Write a comment..."
                             className="min-h-[110px] resize-none"
                         />
 
@@ -217,11 +215,11 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
                     </div>
                 ) : (
                     comments.map((comment) => (
-                            <PostCommentItem
-                                key={comment.id}
-                                comment={comment}
-                                changeComments={setComments}
-                            />
+                        <PostCommentItem
+                            key={comment.id}
+                            comment={comment}
+                            changeComments={setComments}
+                        />
                     ))
                 )}
             </div>

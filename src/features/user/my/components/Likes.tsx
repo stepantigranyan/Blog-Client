@@ -20,7 +20,8 @@ const Likes = () => {
             try {
                 setLoading(true);
                 const posts = await getLikedPosts(currentPage);
-                setLikedPosts(posts!.data!.rows.map((item) => item.post));
+
+                setLikedPosts(posts?.data?.rows ?? []);
                 setAllPages(Math.ceil(posts!.data!.count / 4));
             } catch (error) {
                 setLikedPosts(null);

@@ -7,9 +7,10 @@ import { Button } from '@components/ui/button';
 import { subscribe, unsubscribe } from '@features/user/services';
 
 import { Skeleton } from '@components/ui/skeleton';
-import { usePathname } from 'next/navigation';
-import { UserAttributes } from '@features/auth/types';
+
 import UsersPopup from '@features/user/public/components/UsersPopup';
+
+import { checkIsFollowing } from '@features/user/services';
 
 interface FollowProps {
     personId: string;
@@ -19,34 +20,34 @@ interface FollowProps {
 
 const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
     const { user } = useAuth();
-    const pathname = usePathname();
     const [loading, setLoading] = useState<boolean>(true);
     const [followed, setFollowed] = useState<boolean | null>(null);
 
+    const [openFollowers, setOpenFollowers] = useState<boolean>(false);
+    const [openFollowings, setOpenFollowings] = useState<boolean>(false);
+
+    const [followersCount, setFollowersCount] = useState<number>(followers);
+
+    useEffect(() => {}, []);
+
     useEffect(() => {
+        const checkFollow = async () => {
+            try {
+                setLoading(true);
+                const result = await checkIsFollowing(personId);
+                setFollowed(result);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    }, []);
-
-    // useEffect(() => {
-    //     const checkFollow = async () => {
-    //         try {
-    //             setLoading(true);
-    //             setFollowed(
-    //                 user
-    //                     ? followers.some((follow) => follow.id === user.id)
-    //                     : null
-    //             );
-    //         } finally {
-    //             setLoading(false);
-    //         }
-    //     };
-    //
-    //     checkFollow();
-    // }, [pathname, user]);
+        checkFollow();
+    }, [personId, user]);
 
     const handleSubscribe = async (followerId: string, followingId: string) => {
         setLoading(true);
         const result = await subscribe(followerId, followingId);
+        setFollowersCount((prev) => (result ? prev + 1 : prev));
         setFollowed((prev) => (result ? !prev : prev));
         setLoading(false);
     };
@@ -57,6 +58,7 @@ const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
     ) => {
         setLoading(true);
         const result = await unsubscribe(followerId, followingId);
+        setFollowersCount((prev) => (result ? prev - 1 : prev));
         setFollowed((prev) => (result ? !prev : prev));
         setLoading(false);
     };
@@ -64,8 +66,20 @@ const Follow: FC<FollowProps> = ({ personId, followers, followings }) => {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center gap-x-5">
-                <UsersPopup type="followers" count={followers} />
-                <UsersPopup type="following" count={followings} />
+                <UsersPopup
+                    open={openFollowers}
+                    setOpen={setOpenFollowers}
+                    type="followers"
+                    count={followersCount}
+                    userId={personId}
+                />
+                <UsersPopup
+                    open={openFollowings}
+                    setOpen={setOpenFollowings}
+                    type="followings"
+                    count={followings}
+                    userId={personId}
+                />
             </div>
             {user && user.id !== personId ? (
                 followed !== null ? (

@@ -27,9 +27,6 @@ const PublicUserAccount: FC<PublicUserAccountProps> = async ({ username }) => {
     };
 
     const posts = publicProfile.posts;
-
-    console.log(publicProfile);
-
     return (
         <div className="grid grid-cols-1 gap-10">
             <Profile
