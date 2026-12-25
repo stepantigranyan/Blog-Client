@@ -10,34 +10,37 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
     _retry?: boolean;
 }
 
-let accessToken: string | null = null;
+let inMemoryAccessToken: string | null = null;
 
-export const getAccessToken = () => accessToken;
 export const setAccessToken = (token: string | null) => {
-    if (typeof window !== 'undefined') {
-        accessToken = token;
-    }
+    inMemoryAccessToken = token;
 };
 
 export const api = axios.create({
     baseURL: BASE_URL,
-    withCredentials: true,
     timeout: 10000,
+    withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
-    if (typeof window !== 'undefined') {
-        const token = getAccessToken();
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        } else {
-            delete config.headers.Authorization;
+api.interceptors.request.use(async (config) => {
+    if (typeof window === 'undefined') {
+        const { cookies } = await import('next/headers');
+        const cookieStore = await cookies();
+        const accessToken = cookieStore.get('accessToken')?.value;
+
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
+        }
+    } else {
+        if (inMemoryAccessToken) {
+            config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;
         }
     }
+
     return config;
 });
 
-let refreshPromise: Promise<string> | null = null;
+let clientRefreshPromise: Promise<string> | null = null;
 
 api.interceptors.response.use(
     (response) => response,
@@ -45,7 +48,6 @@ api.interceptors.response.use(
         const originalRequest = error.config as CustomAxiosRequestConfig;
 
         if (
-            typeof window !== 'undefined' &&
             error.response?.status === 401 &&
             originalRequest &&
             !originalRequest._retry &&
@@ -53,27 +55,73 @@ api.interceptors.response.use(
         ) {
             originalRequest._retry = true;
 
+            if (typeof window === 'undefined') {
+                try {
+                    const { cookies } = await import('next/headers');
+                    const cookieStore = await cookies();
+                    const refreshToken = cookieStore.get('refreshToken')?.value;
+
+                    if (!refreshToken) return Promise.reject(error);
+
+                    const { data } = await axios.post<AuthAttributes>(
+                        `${BASE_URL}/auth/refresh`,
+                        {},
+                        { headers: { Cookie: `refreshToken=${refreshToken}` } }
+                    );
+
+                    const newAccessToken = data.data?.tokens.accessToken;
+                    const newRefreshToken = data.data?.tokens.refreshToken;
+
+                    if (!newAccessToken) return Promise.reject(error);
+
+                    try {
+                        cookieStore.set('accessToken', newAccessToken, {
+                            httpOnly: true,
+                            secure: process.env.NODE_ENV === 'production',
+                            sameSite: 'lax',
+                            path: '/',
+                        });
+
+                        if (newRefreshToken) {
+                            cookieStore.set('refreshToken', newRefreshToken, {
+                                httpOnly: true,
+                                secure: process.env.NODE_ENV === 'production',
+                                sameSite: 'lax',
+                                path: '/',
+                            });
+                        }
+                    } catch {}
+
+                    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+                    return api(originalRequest);
+                } catch (refreshError) {
+                    return Promise.reject(refreshError);
+                }
+            }
+
             try {
-                if (!refreshPromise) {
-                    refreshPromise = axios
+                if (!clientRefreshPromise) {
+                    clientRefreshPromise = axios
                         .post<AuthAttributes>(
                             `${BASE_URL}/auth/refresh`,
                             {},
                             { withCredentials: true }
                         )
                         .then(({ data }) => {
-                            const newToken = data.data?.tokens.accessToken;
-                            if (!newToken)
+                            const newAccessToken =
+                                data.data?.tokens.accessToken;
+                            if (!newAccessToken) {
                                 throw new Error('No access token returned');
-                            setAccessToken(newToken);
-                            return newToken;
+                            }
+                            setAccessToken(newAccessToken);
+                            return newAccessToken;
                         })
                         .finally(() => {
-                            refreshPromise = null;
+                            clientRefreshPromise = null;
                         });
                 }
 
-                const newToken = await refreshPromise;
+                const newToken = await clientRefreshPromise;
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
                 return api(originalRequest);
             } catch (refreshError) {

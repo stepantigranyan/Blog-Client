@@ -15,6 +15,7 @@ export const ROUTES = {
     NEW_POST_PAGE: '/account/new-post',
     EDIT_POST_PAGE: (slug: string) => `/account/edit-post/${slug}`,
     EDIT_NO_ACCESS: '/account/me/edit-post/no-access',
+    MESSAGES: '/messages',
 
     //Public account
     PUBLIC_ACCOUNT: (username: string) => `/account/${username}`,

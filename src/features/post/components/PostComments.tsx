@@ -2,18 +2,15 @@
 
 import { FC, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-    deleteComment,
-    editComment,
-    getComments,
-    writeComment,
-} from '@features/post/services';
+import { getComments, writeComment } from '@features/post/services';
 import { useAuth } from '@/context/auth.context';
 import { CommentWithAuthorAttributes } from '@features/post/types';
 import { Loader2, MessageSquare, MessageSquareOff, Send } from 'lucide-react';
 import { Textarea } from '@components/ui/textarea';
 import { Button } from '@components/ui/button';
 import PostCommentItem from '@features/post/components/PostCommentItem';
+import PostCommentsListLoading from '@features/post/loadings/PostCommentsListLoading';
+import { Skeleton } from '@components/ui/skeleton';
 
 interface PostInfoProps {
     postId: string;
@@ -38,14 +35,6 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
     const offsetRef = useRef<number>(0);
 
     const hasMore = comments.length < totalCount;
-
-    const focusComposer = () => {
-        textAreaRef.current?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-        });
-        textAreaRef.current?.focus();
-    };
 
     const resetComposer = () => {
         setTextAreaValue('');
@@ -109,23 +98,6 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
         return () => observer.disconnect();
     }, [loadMoreComments, hasMore]);
 
-    const handleDeleteComment = async (commentId: string) => {
-        try {
-            setLoading(true);
-            await deleteComment(commentId);
-            setComments((prev) => {
-                const nextItems = prev.filter((item) => item.id !== commentId);
-                offsetRef.current = nextItems.length;
-                return nextItems;
-            });
-            setTotalCount((prev) => Math.max(0, prev - 1));
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
     const handleSubmit = async () => {
         const trimmed = textAreaValue.trim();
         if (!trimmed) return;
@@ -164,34 +136,44 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
             </div>
 
             <div className="space-y-3">
-                {user && (
-                    <>
-                        <Textarea
-                            value={textAreaValue}
-                            onChange={(e) => setTextAreaValue(e.target.value)}
-                            disabled={loading}
-                            ref={textAreaRef}
-                            placeholder="Write a comment..."
-                            className="min-h-[110px] resize-none"
-                        />
+                {user &&
+                    (isInitialLoading ? (
+                        <>
+                            <Skeleton className="min-h-[110px] w-full rounded-md" />
+                            <div className="flex justify-end gap-x-1">
+                                <Skeleton className="h-8 w-[142px] rounded-md" />
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <Textarea
+                                value={textAreaValue}
+                                onChange={(e) =>
+                                    setTextAreaValue(e.target.value)
+                                }
+                                disabled={loading}
+                                ref={textAreaRef}
+                                placeholder="Write a comment..."
+                                className="min-h-[110px] resize-none"
+                            />
 
-                        <div className="flex justify-end gap-x-1">
-                            <Button
-                                size="sm"
-                                disabled={loading || !textAreaValue.trim()}
-                                onClick={handleSubmit}
-                            >
-                                <Send className="mr-2 h-4 w-4" />
-                                Post Comment
-                            </Button>
-                        </div>
-                    </>
-                )}
+                            <div className="flex justify-end gap-x-1">
+                                <Button
+                                    size="sm"
+                                    disabled={loading || !textAreaValue.trim()}
+                                    onClick={handleSubmit}
+                                >
+                                    <Send className="mr-2 h-4 w-4" />
+                                    Post Comment
+                                </Button>
+                            </div>
+                        </>
+                    ))}
             </div>
 
             <div className="min-h-10 p-4 space-y-2">
                 {isInitialLoading ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    <PostCommentsListLoading />
                 ) : comments.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-10 text-center">
                         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -226,7 +208,7 @@ export const PostComments: FC<PostInfoProps> = ({ postId }) => {
 
             <div ref={containerRef} className="h-1 w-full" aria-hidden="true" />
 
-            {isFetchingMore && (
+            {!isInitialLoading && isFetchingMore && (
                 <div className="flex justify-center py-4">
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                 </div>

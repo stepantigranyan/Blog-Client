@@ -17,6 +17,8 @@ const PostIfoPage: FC<PostInfoPageProps> = async ({ slug }) => {
         notFound();
     }
 
+    console.log(data);
+
     return (
         <div className="space-y-20">
             <section id="info">

@@ -11,6 +11,7 @@ import {
     Settings,
     LogOut,
     Heart,
+    MessageCircle,
 } from 'lucide-react';
 
 import {
@@ -57,6 +58,16 @@ const Navbar = () => {
                     >
                         <span className="hidden lg:block">Home</span>
                         <Home size={20} />
+                    </Link>
+                </span>
+
+                <span className="h-full inline-flex items-center justify-center transition-all duration-200 hover:bg-muted">
+                    <Link
+                        href={ROUTES.MESSAGES}
+                        className="h-full inline-flex gap-x-2 items-center justify-center px-3"
+                    >
+                        <span className="hidden lg:block">Messages</span>
+                        <MessageCircle size={20} />
                     </Link>
                 </span>
 

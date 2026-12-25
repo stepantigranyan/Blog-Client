@@ -31,6 +31,7 @@ const PostCard: FC<PostCardAttributes> = ({
     createdAt,
     likesCount,
     commentsCount,
+    isLiked,
 }) => {
     return (
         <Card className="h-60 flex flex-col justify-between transition-shadow hover:shadow-md">
@@ -79,7 +80,11 @@ const PostCard: FC<PostCardAttributes> = ({
             <CardFooter>
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-x-5">
-                        <PostLikes likes={likesCount} postId={id} />
+                        <PostLikes
+                            likes={likesCount}
+                            postId={id}
+                            isLiked={isLiked}
+                        />
                         <button>
                             <Link
                                 href={{

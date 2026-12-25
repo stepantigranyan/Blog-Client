@@ -96,7 +96,11 @@ const PostInfo: FC<PostInfoProps> = ({ post }) => {
                 </CardContent>
 
                 <CardFooter className="flex justify-between py-4 text-xs text-muted-foreground">
-                    <PostLikes likes={post.likesCount} postId={post.id} />
+                    <PostLikes
+                        likes={post.likesCount}
+                        isLiked={post.isLiked}
+                        postId={post.id}
+                    />
                     <span>
                         Published By{' '}
                         <span

@@ -38,6 +38,8 @@ export interface PostAttributes {
 
     slug: string;
 
+    isLiked: boolean;
+
     author: {
         id: string;
         username: string;

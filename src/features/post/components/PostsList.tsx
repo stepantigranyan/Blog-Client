@@ -42,6 +42,7 @@ const PostsList: FC<PostsListProps> = ({ data }) => {
                         likesCount={post.likesCount}
                         commentsCount={post.commentsCount}
                         createdAt={post.createdAt}
+                        isLiked={post.isLiked}
                     />
                 ))}
         </div>

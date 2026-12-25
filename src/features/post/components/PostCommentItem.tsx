@@ -53,8 +53,9 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
     const [textAreaValue, setTextAreaValue] = useState<string>('');
 
     const isFetchingRef = useRef(false);
-    const containerRef = useRef<HTMLDivElement | null>(null);
-    const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
+    const sentinelRef = useRef<HTMLDivElement | null>(null);
+    const replyAreaRef = useRef<HTMLTextAreaElement | null>(null);
+    const editAreaRef = useRef<HTMLTextAreaElement | null>(null);
     const offsetRef = useRef<number>(0);
 
     const hasMore = comments.length < totalCount;
@@ -104,9 +105,9 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
     }, [hasMore, comment.id]);
 
     useEffect(() => {
-        if (isShowingReplies) return;
+        if (!isShowingReplies || !hasMore) return;
 
-        const el = containerRef.current;
+        const el = sentinelRef.current;
         if (!el) return;
 
         const observer = new IntersectionObserver(
@@ -117,21 +118,21 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
             },
             {
                 root: null,
-                rootMargin: '10px',
+                rootMargin: '50px',
                 threshold: 0,
             }
         );
 
         observer.observe(el);
         return () => observer.disconnect();
-    }, [loadMoreComments, hasMore, isShowingReplies]);
+    }, [loadMoreComments, hasMore, isShowingReplies, comments.length]);
 
-    const focusComposer = () => {
-        textAreaRef.current?.scrollIntoView({
+    const focusComposer = (rf: HTMLTextAreaElement | null) => {
+        rf?.scrollIntoView({
             behavior: 'smooth',
             block: 'center',
         });
-        textAreaRef.current?.focus();
+        rf?.focus();
     };
 
     const resetComposer = () => {
@@ -141,7 +142,7 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
     const handleChooseEdit = (commentId: string, content: string) => {
         setMode({ type: 'edit', commentId });
         setTextAreaValue(content);
-        focusComposer();
+        focusComposer(editAreaRef.current);
     };
 
     const handleCancel = () => {
@@ -151,7 +152,7 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
 
     const handleChooseReply = (parentId: string) => {
         setMode({ type: 'reply', parentId });
-        focusComposer();
+        focusComposer(replyAreaRef.current);
     };
 
     const handleSubmit = async () => {
@@ -163,11 +164,17 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
             setLoading(true);
             if (mode.type === 'reply') {
                 await writeComment(trimmed, comment.postId, comment.id);
-                offsetRef.current = 0;
                 const res = await getReplies(comment.id, offsetRef.current);
 
                 const rows = res?.data?.rows ?? [];
                 const nextCount = res?.data?.count;
+
+                if (rows.length > 0) {
+                    setComments(rows);
+                    offsetRef.current = rows.length; // <--- Добавь эту строку
+                } else {
+                    setTotalCount((prev) => Math.min(prev, offsetRef.current));
+                }
 
                 if (typeof nextCount === 'number') {
                     setTotalCount(nextCount);
@@ -235,17 +242,16 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
                             <span className="text-xs text-muted-foreground">
                                 •
                             </span>
-                            {
-                                comment.createdAt !== comment.updatedAt && (
-                                    <>
-                                        <span className="text-xs text-muted-foreground">Edited</span>
-                                        <span className="text-xs text-muted-foreground">
-                                            •
-                                        </span>
-                                    </>
-                                )
-
-                            }
+                            {comment.createdAt !== comment.updatedAt && (
+                                <>
+                                    <span className="text-xs text-muted-foreground">
+                                        Edited
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        •
+                                    </span>
+                                </>
+                            )}
                             <span className="text-xs text-muted-foreground">
                                 {formatToLongDate(comment.updatedAt)}
                             </span>
@@ -255,7 +261,7 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
                             <div>
                                 <Textarea
                                     className="w-full h-fit resize-none"
-                                    ref={textAreaRef}
+                                    ref={editAreaRef}
                                     value={textAreaValue}
                                     disabled={loading}
                                     onChange={(e) =>
@@ -263,18 +269,21 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
                                     }
                                 />
                                 <div className="flex justify-end gap-x-1 items-center mt-1">
-                                    <Button     disabled={loading}
-                                                size="xs"
-                                                className="cursor-pointer"
-                                                variant='outline'
-                                                onClick={handleCancel}
+                                    <Button
+                                        disabled={loading}
+                                        size="xs"
+                                        className="cursor-pointer"
+                                        variant="outline"
+                                        onClick={handleCancel}
                                     >
                                         Cancel
                                     </Button>
                                     <Button
                                         onClick={handleSubmit}
                                         className="cursor-pointer"
-                                        disabled={!textAreaValue.trim() || loading}
+                                        disabled={
+                                            !textAreaValue.trim() || loading
+                                        }
                                         size="xs"
                                     >
                                         Save changes
@@ -363,17 +372,18 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
                         </h2>
                         <Textarea
                             className="w-full h-fit resize-none"
-                            ref={textAreaRef}
+                            ref={replyAreaRef}
                             value={textAreaValue}
                             onChange={(e) => setTextAreaValue(e.target.value)}
                             disabled={loading}
                         />
                         <div className="flex justify-end items-center gap-x-1 mt-1">
-                            <Button     disabled={loading}
-                                        size="xs"
-                                        className="cursor-pointer"
-                                        variant='outline'
-                                        onClick={handleCancel}
+                            <Button
+                                disabled={loading}
+                                size="xs"
+                                className="cursor-pointer"
+                                variant="outline"
+                                onClick={handleCancel}
                             >
                                 Cancel
                             </Button>
@@ -396,22 +406,25 @@ const PostCommentItem: FC<PostCommentItemProps> = ({
                 </div>
             )}
 
-            {
-                <div ref={containerRef} className="flex justify-end">
-                    {totalCount > 0 && isShowingReplies && (
-                        <div className="space-y-2 w-14/15">
-                            {comments.map((comment) => (
-                                <div className="" key={comment.id}>
-                                    <PostCommentItem
-                                        comment={comment}
-                                        changeComments={setComments}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    )}
+            {totalCount > 0 && isShowingReplies && (
+                <div className="flex justify-end">
+                    <div className="space-y-2 w-14/15">
+                        {comments.map((reply) => (
+                            <div key={reply.id}>
+                                <PostCommentItem
+                                    comment={reply}
+                                    changeComments={setComments}
+                                />
+                            </div>
+                        ))}
+
+                        {/* Маячок в самом низу списка ответов */}
+                        {hasMore && (
+                            <div ref={sentinelRef} className="h-1 w-full" />
+                        )}
+                    </div>
                 </div>
-            }
+            )}
 
             {totalCount > 0 && isShowingReplies && (
                 <div className="flex items-center justify-center">

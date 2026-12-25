@@ -77,6 +77,7 @@ const AuthorizedLanding = () => {
                                 author={post.author}
                                 commentsCount={post.commentsCount}
                                 likesCount={post.likesCount}
+                                isLiked={post.isLiked}
                             />
                         ))}
                     </div>
