@@ -1,17 +1,96 @@
-import { api } from '@/http';
-import { ChatListResponse } from '@features/chats/types';
+import {api} from "@/http";
+import {ChatItem, ChatMessage} from "@features/chats/types";
 
-export const getChats = async (offset: number) => {
-    try {
-        const response = await api.get<ChatListResponse>('/chat', {
-            params: {
-                offset,
+const withServerCookies = (cookieHeader?: string) =>
+    cookieHeader ? { headers: { Cookie: cookieHeader } } : {};
+
+export const chatApiService = {
+    async getUserChats(page = 1, limit = 20, cookieHeader?: string) {
+            const res = await api.get<{
+                chats: ChatItem[];
+                total: number;
+                page: number;
+                totalPages: number;
+            }>("/chats", {
+                params: { page, limit },
+                ...withServerCookies(cookieHeader),
+            });
+
+            console.log(res)
+
+            return res.data;
+    },
+
+    async getChatDetails(chatId: string, cookieHeader?: string) {
+        const { data } = await api.get<ChatItem>(
+            `/chats/${chatId}`,
+            withServerCookies(cookieHeader),
+        );
+
+        return data;
+    },
+
+    async getChatMessages(
+        chatId: string,
+        limit = 30,
+        offset = 0,
+        cookieHeader?: string,
+    ) {
+        const { data } = await api.get<{ rows: ChatMessage[]; count: number }>(
+            `/messages/${chatId}`,
+            {
+                params: { limit, offset },
+                ...withServerCookies(cookieHeader),
             },
-        });
+        );
 
-        return response.data;
-    } catch (error) {
-        console.error(error);
-        return null;
-    }
+        return data;
+    },
+
+    async getOrCreateDirectChat(targetUserId: string, cookieHeader?: string) {
+        const { data } = await api.post<ChatItem>(
+            "/chats/direct",
+            { targetUserId },
+            withServerCookies(cookieHeader),
+        );
+
+        return data;
+    },
+
+    async createGroupChat(
+        name: string,
+        memberIds: string[],
+        cookieHeader?: string,
+    ) {
+        const { data } = await api.post<ChatItem>(
+            "/chats/group",
+            { name, memberIds },
+            withServerCookies(cookieHeader),
+        );
+
+        return data;
+    },
+
+    async sendMessageRest(
+        chatId: string,
+        content: string,
+        cookieHeader?: string,
+    ) {
+        const { data } = await api.post<ChatMessage>(
+            `/messages/${chatId}`,
+            { content },
+            withServerCookies(cookieHeader),
+        );
+
+        return data;
+    },
+
+    async deleteChat(chatId: string, cookieHeader?: string) {
+        const { data } = await api.delete<{ success: boolean }>(
+            `/chats/${chatId}`,
+            withServerCookies(cookieHeader),
+        );
+
+        return data;
+    },
 };

@@ -1,24 +1,28 @@
-import { ApiResponse } from '@/types';
-
-export interface MessageUserAttributes {
+export interface ChatUser {
     id: string;
     username: string;
-    firstName: string;
-    lastName: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
 }
 
-export interface MessageChatAttributes {
+export interface ChatMessage {
     id: string;
-    title: string | null;
-    isGroup: boolean;
-    members: MessageUserAttributes[];
+    chatId: string;
+    senderId: string | null;
+    content: string;
+    createdAt: string;
+    updatedAt: string;
+    sender?: ChatUser;
 }
 
-export interface ChatListAttributes {
-    chat: MessageChatAttributes;
+export interface ChatItem {
+    id: string;
+    type: "DIRECT" | "GROUP";
+    title: string;
+    otherUser: ChatUser | null;
+    lastMessage: ChatMessage | null;
+    lastReadMessageId: string | null;
+    unreadCount: number;
+    updatedAt: string;
 }
-
-export type ChatListResponse = ApiResponse<
-    { count: number; rows: ChatListAttributes[] },
-    never
->;

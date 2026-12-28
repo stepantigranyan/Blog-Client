@@ -8,6 +8,7 @@ const AUTH_ROUTES = [
     '/account/new-post',
     '/account/edit-post',
     '/account/likes',
+    '/messages',
 ];
 const ALLOWED_QUERY_PARAMS = new Set(['page', 'limit', 'sort', 'content']);
 
@@ -68,5 +69,5 @@ export const proxy = (req: NextRequest) => {
 };
 
 export const config = {
-    matcher: ['/sign-in', '/sign-up', '/', '/account/settings'],
+    matcher: ['/sign-in', '/sign-up', '/', '/account/settings', '/messages'],
 };

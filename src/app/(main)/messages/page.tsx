@@ -1,18 +1,13 @@
-import { getChats } from '@features/chats/services';
-import DMpage from '@features/chats/pages/DMpage';
+import {getInitialChatsQuery} from "@features/chats/queries";
+import ChatLayout from "@features/chats/pages/ChatLayout";
 
 const MessagesPage = async () => {
-    const response = await getChats(0);
-
-    if (!response?.success) {
-        return <>Error</>;
-    }
+    const { chats } = await getInitialChatsQuery(1, 30);
 
     return (
-        <DMpage
-            initialTotalCount={response.data!.count}
-            initialDMs={response.data!.rows}
-        />
+        <main className="container mx-auto max-w-6xl py-4 px-2 sm:px-4">
+            <ChatLayout initialChats={chats} />
+        </main>
     );
 };
 
