@@ -1,28 +1,28 @@
-"use server";
+'use server';
 
-import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
-import { chatApiService } from "@features/chats/services";
+import { cookies } from 'next/headers';
+import { revalidatePath } from 'next/cache';
+import { chatApiService } from '@features/chats/services';
 
 async function getCookieHeader() {
     const cookieStore = await cookies();
     return cookieStore.toString();
 }
 
-export async function startDirectChatAction(targetUserId: string) {
+export async function startDirectChatAction(targetUsername: string) {
     try {
         const cookieHeader = await getCookieHeader();
         const chat = await chatApiService.getOrCreateDirectChat(
-            targetUserId,
-            cookieHeader,
+            targetUsername,
+            cookieHeader
         );
 
-        revalidatePath("/messages");
+        revalidatePath('/messages');
         return { success: true as const, data: chat };
     } catch (error: any) {
         return {
             success: false as const,
-            error: error?.response?.data?.message
+            error: error?.response?.data?.message,
         };
     }
 }
@@ -33,29 +33,29 @@ export async function createGroupChatAction(name: string, memberIds: string[]) {
         const chat = await chatApiService.createGroupChat(
             name,
             memberIds,
-            cookieHeader,
+            cookieHeader
         );
 
-        revalidatePath("/messages");
+        revalidatePath('/messages');
         return { success: true as const, data: chat };
     } catch (error: any) {
         return {
             success: false as const,
-            error: error?.response?.data?.message
+            error: error?.response?.data?.message,
         };
     }
 }
 
 export async function sendMessageFallbackAction(
     chatId: string,
-    content: string,
+    content: string
 ) {
     try {
         const cookieHeader = await getCookieHeader();
         const message = await chatApiService.sendMessageRest(
             chatId,
             content,
-            cookieHeader,
+            cookieHeader
         );
 
         revalidatePath(`/messages/${chatId}`);
@@ -63,7 +63,7 @@ export async function sendMessageFallbackAction(
     } catch (error: any) {
         return {
             success: false as const,
-            error: error?.response?.data?.message
+            error: error?.response?.data?.message,
         };
     }
 }
@@ -73,7 +73,23 @@ export async function deleteChatAction(chatId: string) {
         const cookieHeader = await getCookieHeader();
         await chatApiService.deleteChat(chatId, cookieHeader);
 
-        revalidatePath("/messages");
+        revalidatePath('/messages');
+        return { success: true as const };
+    } catch (error: any) {
+        return {
+            success: false as const,
+            error: error?.response?.data?.message,
+        };
+    }
+}
+
+export async function deleteMessageAction(messageId: string) {
+    try {
+        const cookieHeader = await getCookieHeader();
+        await chatApiService.deleteMessage(messageId, cookieHeader);
+
+        revalidatePath(`/messages`);
+
         return { success: true as const };
     } catch (error: any) {
         return {

@@ -34,8 +34,6 @@ export const getAllPosts = async (query: PostsSearchParams) => {
             },
         });
 
-        console.log(data.data?.rows[7]);
-
         return {
             data,
             page,

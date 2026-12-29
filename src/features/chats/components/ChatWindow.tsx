@@ -1,23 +1,34 @@
-"use client";
+'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, MoreVertical, Trash2, User, Users } from "lucide-react";
-import { Socket } from "socket.io-client";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    ArrowLeft,
+    Send,
+    MoreVertical,
+    Trash2,
+    User,
+    Users,
+    Pen,
+} from 'lucide-react';
+import { Socket } from 'socket.io-client';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { InputGroupInput } from "@/components/ui/input-group";
-import { chatApiService } from "@features/chats/services";
+} from '@/components/ui/dropdown-menu';
+import { InputGroupInput } from '@/components/ui/input-group';
+import { chatApiService } from '@features/chats/services';
 import {
     deleteChatAction,
+    deleteMessageAction,
     sendMessageFallbackAction,
-} from "@features/chats/actions";
-import { ChatItem, ChatMessage } from "@features/chats/types";
-import { cn } from "@/lib/utils";
+    startDirectChatAction,
+} from '@features/chats/actions';
+import { ChatItem, ChatMessage } from '@features/chats/types';
+import { cn } from '@/lib/utils';
+import { useSearchParams } from 'next/navigation';
 
 interface ChatWindowProps {
     chat: ChatItem | null;
@@ -27,30 +38,50 @@ interface ChatWindowProps {
     isOtherUserOnline?: boolean;
     onBackMobile: () => void;
     onChatDeleted: (chatId: string) => void;
+    onChatAdd: (item: ChatItem) => void;
 }
 
 const ChatWindow = ({
-                        chat,
-                        currentUserId,
-                        socket,
-                        isConnected,
-                        isOtherUserOnline = false,
-                        onBackMobile,
-                        onChatDeleted,
-                    }: ChatWindowProps) => {
+    chat,
+    currentUserId,
+    socket,
+    isConnected,
+    isOtherUserOnline = false,
+    onBackMobile,
+    onChatDeleted,
+    onChatAdd,
+}: ChatWindowProps) => {
+    const searchParams = useSearchParams();
+    const searchedUser = searchParams.get('to');
+
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [loading, setLoading] = useState(false);
-    const [draft, setDraft] = useState("");
+    const [draft, setDraft] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const bottomRef = useRef<HTMLDivElement | null>(null);
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const isInitialLoadRef = useRef(true);
+
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const isLoadingMoreRef = useRef(false);
 
     useEffect(() => {
-        if (!chat) return;
+        if (!chat) {
+            if (searchedUser) {
+                setMessages([]);
+                return;
+            } else {
+                return;
+            }
+        }
 
         let isMounted = true;
+        isInitialLoadRef.current = true;
         setLoading(true);
-        setMessages([]);
+        setHasMore(true);
         setIsTyping(false);
 
         chatApiService
@@ -58,12 +89,13 @@ const ChatWindow = ({
             .then((res) => {
                 if (!isMounted) return;
                 const rows = Array.isArray(res) ? res : res.rows || [];
+                if (rows.length < 40) setHasMore(false);
                 const ordered = [...rows].reverse();
                 setMessages(ordered);
 
                 const lastMsg = ordered[ordered.length - 1];
                 if (lastMsg && socket) {
-                    socket.emit("message:read", {
+                    socket.emit('message:read', {
                         chatId: chat.id,
                         lastReadMessageId: lastMsg.id,
                     });
@@ -73,17 +105,31 @@ const ChatWindow = ({
                 if (isMounted) setLoading(false);
             });
 
-        socket?.emit("chat:join", chat.id);
+        socket?.emit('chat:join', chat.id);
 
         return () => {
             isMounted = false;
-            socket?.emit("chat:leave", chat.id);
+            socket?.emit('chat:leave', chat.id);
         };
     }, [chat?.id, socket]);
 
-    // 2. Լսում ենք նոր հաղորդագրություններն ու typing event-ները
     useEffect(() => {
         if (!socket || !chat) return;
+
+        const onMessageDeleted = ({
+            messageId,
+            chatId,
+        }: {
+            messageId: string;
+            chatId: string;
+            newLastMessage: ChatMessage | null;
+        }) => {
+            if (chat.id === chatId) {
+                setMessages((prev) =>
+                    prev.filter((msg) => msg.id !== messageId)
+                );
+            }
+        };
 
         const handleNewMessage = (newMsg: ChatMessage) => {
             if (newMsg.chatId !== chat.id) return;
@@ -94,7 +140,7 @@ const ChatWindow = ({
             });
 
             if (newMsg.senderId !== currentUserId) {
-                socket.emit("message:read", {
+                socket.emit('message:read', {
                     chatId: chat.id,
                     lastReadMessageId: newMsg.id,
                 });
@@ -111,44 +157,117 @@ const ChatWindow = ({
             }
         };
 
-        socket.on("message:new", handleNewMessage);
-        socket.on("typing:update", handleTyping);
+        socket.on('message:new', handleNewMessage);
+        socket.on('typing:update', handleTyping);
+        socket.on('message:deleted', onMessageDeleted);
 
         return () => {
-            socket.off("message:new", handleNewMessage);
-            socket.off("typing:update", handleTyping);
+            socket.off('message:new', handleNewMessage);
+            socket.off('typing:update', handleTyping);
+            socket.off('message:deleted', onMessageDeleted);
         };
-    }, [socket, chat?.id, currentUserId]);
+    }, [socket, currentUserId, chat?.id]);
 
-    // 3. Auto-scroll ներքև
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+        if (messages.length === 0) return;
+
+        if (isLoadingMoreRef.current) {
+            isLoadingMoreRef.current = false;
+            return;
+        }
+
+        bottomRef.current?.scrollIntoView({
+            behavior: isInitialLoadRef.current ? 'instant' : 'smooth',
+        });
+
+        isInitialLoadRef.current = false;
     }, [messages, isTyping]);
 
-    if (!chat) {
+    if (!chat && !searchedUser) {
         return (
             <div className="hidden flex-1 items-center justify-center text-sm text-muted-foreground md:flex">
-                Ընտրեք զրույցը՝ հաղորդագրությունները տեսնելու համար
+                Choose
             </div>
         );
     }
 
-    const chatTitle = chat.title || "Զրույց";
+    const loadMoreMessages = async () => {
+        if (!chat || loadingMore || !hasMore || loading) return;
+
+        const container = scrollContainerRef.current;
+        const prevScrollHeight = container?.scrollHeight || 0;
+
+        setLoadingMore(true);
+        isLoadingMoreRef.current = true;
+
+        try {
+            // offset-ը հավասար է արդեն բեռնված նամակների քանակին
+            const res = await chatApiService.getChatMessages(
+                chat.id,
+                40,
+                messages.length
+            );
+            const rows = Array.isArray(res) ? res : res.rows || [];
+
+            if (rows.length < 40) {
+                setHasMore(false);
+            }
+
+            if (rows.length > 0) {
+                const orderedOlder = [...rows].reverse();
+                setMessages((prev) => {
+                    const existingIds = new Set(prev.map((m) => m.id));
+                    const uniqueOlder = orderedOlder.filter(
+                        (m) => !existingIds.has(m.id)
+                    );
+                    return [...uniqueOlder, ...prev];
+                });
+
+                // Պահպանում ենք սքրոլի դիրքը նոր նամակները վերևից ավելանալուց հետո
+                requestAnimationFrame(() => {
+                    if (container) {
+                        const newScrollHeight = container.scrollHeight;
+                        container.scrollTop = newScrollHeight - prevScrollHeight;
+                    }
+                });
+            } else {
+                isLoadingMoreRef.current = false;
+            }
+        } catch {
+            isLoadingMoreRef.current = false;
+        } finally {
+            setLoadingMore(false);
+        }
+    };
+
+    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+        // Երբ սքրոլը հասնում է վերևին (50px մոտիկ)
+        if (e.currentTarget.scrollTop <= 50) {
+            loadMoreMessages();
+        }
+    };
+
+    const chatTitle = searchedUser || chat!.title;
 
     const handleInputChange = (value: string) => {
         setDraft(value);
         if (!socket || !isConnected) return;
 
-        socket.emit("typing:start", chat.id);
+        if (chat) {
+            socket.emit('typing:start', chat.id);
 
-        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-        typingTimeoutRef.current = setTimeout(() => {
-            socket.emit("typing:stop", chat.id);
-        }, 1500);
+            if (typingTimeoutRef.current)
+                clearTimeout(typingTimeoutRef.current);
+            typingTimeoutRef.current = setTimeout(() => {
+                socket.emit('typing:stop', chat.id);
+            }, 1500);
+        }
     };
 
     const appendUniqueMessage = (msg: ChatMessage) => {
-        setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+        setMessages((prev) =>
+            prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
+        );
     };
 
     const handleSend = async (e: React.FormEvent) => {
@@ -156,34 +275,132 @@ const ChatWindow = ({
         const content = draft.trim();
         if (!content) return;
 
-        setDraft("");
-        socket?.emit("typing:stop", chat.id);
-
-        if (socket && isConnected) {
-            socket.emit(
-                "message:send",
-                { chatId: chat.id, content },
-                async (res: { ok: boolean }) => {
-                    if (!res?.ok) {
-                        const fallback = await sendMessageFallbackAction(chat.id, content);
-                        if (fallback.success && fallback.data) {
-                            appendUniqueMessage(fallback.data);
+        setDraft('');
+        if (chat) {
+            socket?.emit('typing:stop', chat.id);
+            if (socket && isConnected) {
+                socket.emit(
+                    'message:send',
+                    { chatId: chat.id, content },
+                    async (res: { ok: boolean }) => {
+                        if (!res?.ok) {
+                            const fallback = await sendMessageFallbackAction(
+                                chat.id,
+                                content
+                            );
+                            if (fallback.success && fallback.data) {
+                                appendUniqueMessage(fallback.data);
+                            }
                         }
                     }
+                );
+            } else {
+                const fallback = await sendMessageFallbackAction(
+                    chat.id,
+                    content
+                );
+                if (fallback.success && fallback.data) {
+                    appendUniqueMessage(fallback.data);
                 }
-            );
+            }
         } else {
-            const fallback = await sendMessageFallbackAction(chat.id, content);
-            if (fallback.success && fallback.data) {
-                appendUniqueMessage(fallback.data);
+            if (socket && isConnected) {
+                socket.emit(
+                    'message:send',
+                    { recipientUsername: searchedUser, content },
+                    async (res: {
+                        ok: boolean;
+                        rawMessage?: ChatMessage;
+                        message?: ChatMessage;
+                        chatId?: string;
+                    }) => {
+                        const sentMsg = res?.rawMessage || res?.message;
+                        if (res?.ok && sentMsg && res.chatId) {
+                            appendUniqueMessage(sentMsg);
+                            onChatAdd({
+                                id: res.chatId,
+                                type: 'DIRECT',
+                                title: searchedUser!,
+                                lastMessage: sentMsg,
+                            } as ChatItem);
+                        } else {
+                            const newChat = await startDirectChatAction(
+                                searchedUser!
+                            );
+                            if (newChat.success) {
+                                const fallback =
+                                    await sendMessageFallbackAction(
+                                        newChat.data.id,
+                                        content
+                                    );
+                                if (fallback.success && fallback.data) {
+                                    appendUniqueMessage(fallback.data);
+                                    onChatAdd({
+                                        ...newChat.data,
+                                        title: searchedUser!,
+                                        lastMessage: fallback.data,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                );
+            } else {
+                const newChat = await startDirectChatAction(searchedUser!);
+                if (newChat.success) {
+                    const fallback = await sendMessageFallbackAction(
+                        newChat.data.id,
+                        content
+                    );
+                    if (fallback.success && fallback.data) {
+                        appendUniqueMessage(fallback.data);
+                        onChatAdd({
+                            ...newChat.data,
+                            title: searchedUser!,
+                            lastMessage: fallback.data,
+                        });
+                    }
+                }
             }
         }
     };
 
     const handleDelete = async () => {
-        const res = await deleteChatAction(chat.id);
-        if (res.success) {
-            onChatDeleted(chat.id);
+        if (chat) {
+            const res = await deleteChatAction(chat.id);
+            if (res.success) {
+                onChatDeleted(chat.id);
+            }
+        }
+    };
+
+    const handleDeleteMessage = async (messageId: string) => {
+        if (socket && isConnected) {
+            socket.emit(
+                'message:delete',
+                { messageId },
+                async (res: { ok: boolean }) => {
+                    if (res?.ok) {
+                        setMessages((prev) =>
+                            prev.filter((item) => item.id !== messageId)
+                        );
+                    } else {
+                        const fallback = await deleteMessageAction(messageId);
+                        if (fallback?.success) {
+                            setMessages((prev) =>
+                                prev.filter((item) => item.id !== messageId)
+                            );
+                        }
+                    }
+                }
+            );
+        } else {
+            const res = await deleteMessageAction(messageId);
+            if (res?.success) {
+                setMessages((prev) =>
+                    prev.filter((item) => item.id !== messageId)
+                );
+            }
         }
     };
 
@@ -201,42 +418,48 @@ const ChatWindow = ({
                     </Button>
 
                     <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        {chat.type === "GROUP" ? (
+                        {chat?.type === 'GROUP' ? (
                             <Users className="h-4 w-4" />
                         ) : (
                             <User className="h-4 w-4" />
                         )}
-                        {chat.type === "DIRECT" && isOtherUserOnline && (
+                        {chat?.type === 'DIRECT' && isOtherUserOnline && (
                             <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
                         )}
                     </div>
 
                     <div>
-                        <h2 className="text-sm font-semibold leading-none">{chatTitle}</h2>
+                        <h2 className="text-sm font-semibold leading-none">
+                            {chatTitle}
+                        </h2>
                         <p className="mt-1 text-xs text-muted-foreground">
                             {isTyping ? (
-                                <span className="font-medium text-primary">Typing...</span>
-                            ) : chat.type === "GROUP" ? (
-                                "Խմբային չատ"
+                                <span className="font-medium text-primary">
+                                    Typing...
+                                </span>
+                            ) : chat?.type === 'GROUP' ? (
+                                'Group Chat'
                             ) : isOtherUserOnline ? (
-                                <span className="text-emerald-600 dark:text-emerald-400">Online</span>
+                                <span className="text-emerald-600">Online</span>
                             ) : (
-                                "Offline"
+                                'Offline'
                             )}
                         </p>
                     </div>
                 </div>
 
                 <DropdownMenu>
-                    <DropdownMenuTrigger render={                        <Button variant="ghost" size="icon">
-                        <MoreVertical className="h-4 w-4" />
-                    </Button>}>
-
-                    </DropdownMenuTrigger>
+                    <DropdownMenuTrigger
+                        render={
+                            <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                            </Button>
+                        }
+                    ></DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem
                             onClick={handleDelete}
-                            className="text-destructive focus:text-destructive"
+                            className="text-destructive"
                         >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete chat
@@ -245,7 +468,14 @@ const ChatWindow = ({
                 </DropdownMenu>
             </header>
 
-            <div className="flex-1 space-y-3 overflow-y-auto bg-muted/10 p-4">
+            <div ref={scrollContainerRef}
+                 onScroll={handleScroll} className="flex-1 space-y-3 overflow-y-auto bg-muted/10 p-4">
+                {loadingMore && (
+                    <p className="py-2 text-center text-xs text-muted-foreground">
+                        Loading older messages...
+                    </p>
+                )}
+
                 {loading ? (
                     <p className="py-10 text-center text-sm text-muted-foreground">
                         Loading...
@@ -261,26 +491,56 @@ const ChatWindow = ({
                             <div
                                 key={msg.id}
                                 className={cn(
-                                    "flex max-w-[75%] flex-col",
-                                    isMine ? "ml-auto items-end" : "mr-auto items-start"
+                                    'flex max-w-[75%] flex-col',
+                                    isMine
+                                        ? 'ml-auto items-end'
+                                        : 'mr-auto items-start'
                                 )}
                             >
                                 <div
                                     className={cn(
-                                        "break-words rounded-2xl px-3.5 py-2 text-sm",
+                                        'group relative wrap-break-word rounded-2xl px-3.5 py-2 text-sm',
                                         isMine
-                                            ? "rounded-br-sm bg-primary text-primary-foreground"
-                                            : "rounded-bl-sm bg-muted text-foreground"
+                                            ? 'rounded-br-sm bg-primary text-primary-foreground'
+                                            : 'rounded-bl-sm bg-muted text-foreground'
                                     )}
                                 >
                                     {msg.content}
+                                    <div
+                                        className={cn(
+                                            'absolute bottom-[calc(100%-20px)] hidden items-center gap-1 bg-transparent pr-4',
+                                            isMine &&
+                                                'right-[calc(100%-10px)] group-hover:flex'
+                                        )}
+                                    >
+                                        <Button
+                                            variant="outline"
+                                            size="icon-xs"
+                                            className="cursor-pointer text-muted-foreground"
+                                        >
+                                            <Pen />
+                                        </Button>
+                                        <Button
+                                            variant="destructive"
+                                            size="icon-xs"
+                                            className="cursor-pointer"
+                                            onClick={() =>
+                                                handleDeleteMessage(msg.id)
+                                            }
+                                        >
+                                            <Trash2 />
+                                        </Button>
+                                    </div>
                                 </div>
                                 <span className="mt-1 px-1 text-[10px] text-muted-foreground">
-                  {new Date(msg.createdAt).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                  })}
-                </span>
+                                    {new Date(msg.createdAt).toLocaleTimeString(
+                                        [],
+                                        {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        }
+                                    )}
+                                </span>
                             </div>
                         );
                     })

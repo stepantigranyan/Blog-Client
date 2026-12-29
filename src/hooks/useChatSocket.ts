@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { useEffect, useState } from 'react';
+import { io, Socket } from 'socket.io-client';
 
 const SOCKET_URL =
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:5000";
+    process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
 
 export const useChatSocket = () => {
     const [socket, setSocket] = useState<Socket | null>(null);
@@ -11,11 +11,11 @@ export const useChatSocket = () => {
     useEffect(() => {
         const socketInstance = io(SOCKET_URL, {
             withCredentials: true,
-            transports: ["websocket", "polling"],
+            transports: ['websocket', 'polling'],
         });
 
-        socketInstance.on("connect", () => setIsConnected(true));
-        socketInstance.on("disconnect", () => setIsConnected(false));
+        socketInstance.on('connect', () => setIsConnected(true));
+        socketInstance.on('disconnect', () => setIsConnected(false));
 
         setSocket(socketInstance);
 
@@ -25,4 +25,4 @@ export const useChatSocket = () => {
     }, []);
 
     return { socket, isConnected };
-}
+};

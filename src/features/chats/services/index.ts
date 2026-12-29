@@ -1,30 +1,28 @@
-import {api} from "@/http";
-import {ChatItem, ChatMessage} from "@features/chats/types";
+import { api } from '@/http';
+import { ChatItem, ChatMessage } from '@features/chats/types';
 
 const withServerCookies = (cookieHeader?: string) =>
     cookieHeader ? { headers: { Cookie: cookieHeader } } : {};
 
 export const chatApiService = {
     async getUserChats(page = 1, limit = 20, cookieHeader?: string) {
-            const res = await api.get<{
-                chats: ChatItem[];
-                total: number;
-                page: number;
-                totalPages: number;
-            }>("/chats", {
-                params: { page, limit },
-                ...withServerCookies(cookieHeader),
-            });
+        const res = await api.get<{
+            chats: ChatItem[];
+            total: number;
+            page: number;
+            totalPages: number;
+        }>('/chats', {
+            params: { page, limit },
+            ...withServerCookies(cookieHeader),
+        });
 
-            console.log(res)
-
-            return res.data;
+        return res.data;
     },
 
     async getChatDetails(chatId: string, cookieHeader?: string) {
         const { data } = await api.get<ChatItem>(
             `/chats/${chatId}`,
-            withServerCookies(cookieHeader),
+            withServerCookies(cookieHeader)
         );
 
         return data;
@@ -34,24 +32,22 @@ export const chatApiService = {
         chatId: string,
         limit = 30,
         offset = 0,
-        cookieHeader?: string,
+        cookieHeader?: string
     ) {
-        const { data } = await api.get<{ rows: ChatMessage[]; count: number }>(
-            `/messages/${chatId}`,
-            {
-                params: { limit, offset },
-                ...withServerCookies(cookieHeader),
-            },
-        );
-
-        return data;
+        const { data } = await api.get<{
+            data: { rows: ChatMessage[]; count: number };
+        }>(`/messages/${chatId}`, {
+            params: { limit, offset },
+            ...withServerCookies(cookieHeader),
+        });
+        return data.data;
     },
 
-    async getOrCreateDirectChat(targetUserId: string, cookieHeader?: string) {
+    async getOrCreateDirectChat(targetUsername: string, cookieHeader?: string) {
         const { data } = await api.post<ChatItem>(
-            "/chats/direct",
-            { targetUserId },
-            withServerCookies(cookieHeader),
+            '/chats/direct',
+            { targetUsername },
+            withServerCookies(cookieHeader)
         );
 
         return data;
@@ -60,12 +56,12 @@ export const chatApiService = {
     async createGroupChat(
         name: string,
         memberIds: string[],
-        cookieHeader?: string,
+        cookieHeader?: string
     ) {
         const { data } = await api.post<ChatItem>(
-            "/chats/group",
+            '/chats/group',
             { name, memberIds },
-            withServerCookies(cookieHeader),
+            withServerCookies(cookieHeader)
         );
 
         return data;
@@ -74,23 +70,30 @@ export const chatApiService = {
     async sendMessageRest(
         chatId: string,
         content: string,
-        cookieHeader?: string,
+        cookieHeader?: string
     ) {
-        const { data } = await api.post<ChatMessage>(
+        const { data } = await api.post<{ data: ChatMessage }>(
             `/messages/${chatId}`,
             { content },
-            withServerCookies(cookieHeader),
+            withServerCookies(cookieHeader)
         );
 
-        return data;
+        return data.data;
     },
 
     async deleteChat(chatId: string, cookieHeader?: string) {
         const { data } = await api.delete<{ success: boolean }>(
             `/chats/${chatId}`,
-            withServerCookies(cookieHeader),
+            withServerCookies(cookieHeader)
         );
 
+        return data;
+    },
+
+    async deleteMessage(messageId: string, cookieHeader?: string) {
+        const { data } = await api.delete(`/messages/${messageId}`, {
+            headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
+        });
         return data;
     },
 };

@@ -1,14 +1,18 @@
 'use client';
 
 import { FC } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { Card, CardContent } from '@components/ui/card';
+import { Button } from '@components/ui/button';
 
-import { AtSign, Calendar, Mail, User } from 'lucide-react';
+import { AtSign, Calendar, Mail, MessageSquare, User } from 'lucide-react';
 
 import { UserAttributes } from '@features/auth/types';
 import Follow from '@features/user/public/components/Follow';
 import { formatToLongDate } from '@/lib/utils';
+import { ROUTES } from '@config/routes';
+import { useAuth } from '@/context/auth.context';
 
 interface PublicProfileProps {
     profile: Omit<UserAttributes, 'password'>;
@@ -21,6 +25,9 @@ const Profile: FC<PublicProfileProps> = ({
     followings,
     followers,
 }) => {
+    const router = useRouter();
+    const { user } = useAuth();
+
     return (
         <Card className="w-full overflow-hidden border-border/60 shadow-lg">
             <div className="relative h-28 bg-gradient-to-r from-primary/20 via-primary/10 to-secondary">
@@ -28,10 +35,6 @@ const Profile: FC<PublicProfileProps> = ({
             </div>
 
             <CardContent className="relative px-6 pb-6 pt-0">
-                {/*<div className="-mt-10 mb-4 flex items-end justify-between">*/}
-                {/*    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-background bg-gradient-to-br from-primary to-primary/80 text-2xl font-bold tracking-wider text-primary-foreground shadow-md"></div>*/}
-                {/*</div>*/}
-
                 <div className="mb-6 space-y-1 flex items-center justify-between">
                     <div>
                         <h2 className="text-2xl font-bold tracking-tight">
@@ -42,7 +45,19 @@ const Profile: FC<PublicProfileProps> = ({
                             <span>{profile.username}</span>
                         </p>
                     </div>
-                    <div>
+                    <div className="flex items-end gap-2">
+                        {user && user.id !== profile.id && (
+                            <Button
+                                onClick={() =>
+                                    router.push(
+                                        `${ROUTES.MESSAGES}?to=${profile.username}`
+                                    )
+                                }
+                                className="cursor-pointer"
+                            >
+                                <MessageSquare />
+                            </Button>
+                        )}
                         <Follow
                             personId={profile.id}
                             followers={followers}

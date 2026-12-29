@@ -1,49 +1,57 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { Search, MessageSquarePlus, User, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { InputGroupInput } from "@/components/ui/input-group";
-import { ChatItem } from "@features/chats/types";
-import { cn } from "@/lib/utils";
+import React, { useEffect, useState } from 'react';
+import { Search, User, Users } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { InputGroupInput } from '@/components/ui/input-group';
+import { ChatItem } from '@features/chats/types';
+import { cn } from '@/lib/utils';
+import CreateChat from '@features/chats/components/CreateChat';
+import { useSearchParams } from 'next/navigation';
 
 interface ChatSidebarProps {
     chats: ChatItem[];
     selectedChatId: string | null;
     onlineUsers?: Record<string, boolean>;
     onSelectChat: (chatId: string) => void;
-    onOpenNewChat?: () => void;
+    onOpenNewChat?: (item: ChatItem) => void;
 }
 
 const ChatSidebar = ({
-                         chats,
-                         selectedChatId,
-                         onlineUsers = {},
-                         onSelectChat,
-                         onOpenNewChat,
-                     }: ChatSidebarProps) => {
-    const [search, setSearch] = useState("");
+    chats,
+    selectedChatId,
+    onlineUsers = {},
+    onSelectChat,
+}: ChatSidebarProps) => {
+    const searchParams = useSearchParams();
 
+    const [search, setSearch] = useState('');
     const filteredChats = chats.filter((chat) =>
-        (chat.title || "").toLowerCase().includes(search.toLowerCase())
+        (chat.title || '').toLowerCase().includes(search.toLowerCase())
     );
+
+    useEffect(() => {
+        const chatWith = searchParams.get('to');
+
+        if (!chatWith) return;
+        const existingChat = chats.find(
+            (chat) => chat.otherUser?.username === chatWith
+        );
+
+        if (existingChat) {
+            onSelectChat(existingChat.id);
+        }
+    }, [searchParams.toString()]);
 
     return (
         <aside className="flex h-full w-full flex-col border-r bg-background md:w-80 lg:w-96">
-            <div className="flex items-center justify-between border-b p-4">
+            <div className="flex items-center justify-between gap-2 border-b p-4">
                 <h1 className="text-lg font-bold tracking-tight">Messages</h1>
-                {onOpenNewChat && (
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={onOpenNewChat}
-                        title="New chat"
-                    >
-                        <MessageSquarePlus className="h-5 w-5" />
-                    </Button>
-                )}
+
+                <div className="flex items-center gap-2">
+                    <CreateChat />
+                </div>
             </div>
 
             <div className="border-b p-3">
@@ -61,15 +69,17 @@ const ChatSidebar = ({
             <ScrollArea className="flex-1">
                 <div className="flex flex-col gap-1 p-2">
                     {filteredChats.length === 0 ? (
-                        <p className="py-8 text-center text-sm text-muted-foreground">
-                            No chats yet
-                        </p>
+                        <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                            <p className="text-sm text-muted-foreground">
+                                No chats yet
+                            </p>
+                        </div>
                     ) : (
                         filteredChats.map((chat) => {
                             const isSelected = chat.id === selectedChatId;
-                            const chatTitle = chat.title || "Talk";
+                            const chatTitle = chat.title;
                             const isOnline =
-                                chat.type === "DIRECT" && chat.otherUser?.id
+                                chat.type === 'DIRECT' && chat.otherUser?.id
                                     ? Boolean(onlineUsers[chat.otherUser.id])
                                     : false;
 
@@ -78,12 +88,12 @@ const ChatSidebar = ({
                                     key={chat.id}
                                     onClick={() => onSelectChat(chat.id)}
                                     className={cn(
-                                        "flex items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-muted/60",
-                                        isSelected && "bg-muted"
+                                        'flex items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-muted/60',
+                                        isSelected && 'bg-muted'
                                     )}
                                 >
                                     <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                        {chat.type === "GROUP" ? (
+                                        {chat.type === 'GROUP' ? (
                                             <Users className="h-5 w-5" />
                                         ) : (
                                             <User className="h-5 w-5" />
@@ -95,25 +105,26 @@ const ChatSidebar = ({
 
                                     <div className="flex-1 overflow-hidden">
                                         <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold">
-                        {chatTitle}
-                      </span>
+                                            <span className="truncate text-sm font-semibold">
+                                                {chatTitle}
+                                            </span>
                                             {chat.lastMessage && (
                                                 <span className="shrink-0 text-[11px] text-muted-foreground">
-                          {new Date(chat.lastMessage.createdAt).toLocaleTimeString(
-                              [],
-                              {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                              }
-                          )}
-                        </span>
+                                                    {new Date(
+                                                        chat.lastMessage
+                                                            .createdAt
+                                                    ).toLocaleTimeString([], {
+                                                        hour: '2-digit',
+                                                        minute: '2-digit',
+                                                    })}
+                                                </span>
                                             )}
                                         </div>
 
                                         <div className="mt-0.5 flex items-center justify-between gap-2">
                                             <p className="truncate text-xs text-muted-foreground">
-                                                {chat.lastMessage?.content || "No messages yet"}
+                                                {chat.lastMessage?.content ||
+                                                    'No messages yet'}
                                             </p>
                                             {chat.unreadCount > 0 && (
                                                 <Badge className="h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px]">

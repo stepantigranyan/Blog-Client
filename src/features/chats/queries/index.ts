@@ -1,5 +1,5 @@
-import { cookies } from "next/headers";
-import { chatApiService } from "@features/chats/services";
+import { cookies } from 'next/headers';
+import { chatApiService } from '@features/chats/services';
 
 async function getCookieHeader() {
     const cookieStore = await cookies();
@@ -11,7 +11,6 @@ export async function getInitialChatsQuery(page = 1, limit = 20) {
         const cookieHeader = await getCookieHeader();
         return await chatApiService.getUserChats(page, limit, cookieHeader);
     } catch (error) {
-        console.error("Failed to fetch user chats:", error);
         return { chats: [], total: 0, page: 1, totalPages: 1 };
     }
 }
@@ -21,7 +20,6 @@ export async function getChatDetailsQuery(chatId: string) {
         const cookieHeader = await getCookieHeader();
         return await chatApiService.getChatDetails(chatId, cookieHeader);
     } catch (error) {
-        console.error("Failed to fetch chat details:", error);
         return null;
     }
 }
@@ -29,7 +27,7 @@ export async function getChatDetailsQuery(chatId: string) {
 export async function getChatMessagesQuery(
     chatId: string,
     limit = 30,
-    offset = 0,
+    offset = 0
 ) {
     try {
         const cookieHeader = await getCookieHeader();
@@ -37,10 +35,9 @@ export async function getChatMessagesQuery(
             chatId,
             limit,
             offset,
-            cookieHeader,
+            cookieHeader
         );
     } catch (error) {
-        console.error("Failed to fetch chat messages:", error);
         return { rows: [], count: 0 };
     }
 }
