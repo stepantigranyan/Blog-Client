@@ -18,7 +18,7 @@ export interface ChatMessage {
 
 export interface ChatItem {
     id: string;
-    type: 'DIRECT' | 'GROUP';
+    type: "DIRECT" | "GROUP";
     title: string;
     otherUser: ChatUser | null;
     lastMessage: ChatMessage | null;

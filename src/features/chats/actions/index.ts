@@ -98,3 +98,22 @@ export async function deleteMessageAction(messageId: string) {
         };
     }
 }
+
+export async function editMessageAction(messageId: string, content: string) {
+    try {
+        const cookieHeader = await getCookieHeader();
+        const message = await chatApiService.editMessage(
+            messageId,
+            content,
+            cookieHeader
+        );
+
+        revalidatePath('/messages');
+        return { success: true as const, data: message };
+    } catch (error: any) {
+        return {
+            success: false as const,
+            error: error?.response?.data?.message,
+        };
+    }
+}

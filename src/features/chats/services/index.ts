@@ -91,9 +91,25 @@ export const chatApiService = {
     },
 
     async deleteMessage(messageId: string, cookieHeader?: string) {
-        const { data } = await api.delete(`/messages/${messageId}`, {
+        const { data } = await api.delete(`/messages/item/${messageId}`, {
             headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
         });
         return data;
+    },
+
+    async editMessage(
+        messageId: string,
+        content: string,
+        cookieHeader?: string
+    ): Promise<ChatMessage> {
+        const response = await api.patch<{ data: ChatMessage }>(
+            `/messages/item/${messageId}`,
+            { content },
+            {
+                headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
+            }
+        );
+
+        return response.data.data ?? (response.data as unknown as ChatMessage);
     },
 };

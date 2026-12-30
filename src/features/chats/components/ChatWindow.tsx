@@ -8,7 +8,6 @@ import {
     Trash2,
     User,
     Users,
-    Pen,
 } from 'lucide-react';
 import { Socket } from 'socket.io-client';
 import { Button } from '@/components/ui/button';
@@ -23,12 +22,17 @@ import { chatApiService } from '@features/chats/services';
 import {
     deleteChatAction,
     deleteMessageAction,
+    editMessageAction,
     sendMessageFallbackAction,
     startDirectChatAction,
 } from '@features/chats/actions';
-import { ChatItem, ChatMessage } from '@features/chats/types';
+import {
+    ChatItem,
+    ChatMessage as ChatMessageAttributes,
+} from '@features/chats/types';
 import { cn } from '@/lib/utils';
 import { useSearchParams } from 'next/navigation';
+import ChatMessage from '@features/chats/components/ChatMessage';
 
 interface ChatWindowProps {
     chat: ChatItem | null;
@@ -54,16 +58,18 @@ const ChatWindow = ({
     const searchParams = useSearchParams();
     const searchedUser = searchParams.get('to');
 
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [draft, setDraft] = useState('');
-    const [isTyping, setIsTyping] = useState(false);
+    const [messages, setMessages] = useState<ChatMessageAttributes[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [draft, setDraft] = useState<string>('');
+    const [isTyping, setIsTyping] = useState<boolean>(false);
+
     const bottomRef = useRef<HTMLDivElement | null>(null);
     const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const isInitialLoadRef = useRef(true);
 
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(true);
+
 
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
     const isLoadingMoreRef = useRef(false);
@@ -116,13 +122,13 @@ const ChatWindow = ({
     useEffect(() => {
         if (!socket || !chat) return;
 
-        const onMessageDeleted = ({
+        const handleMessageDelete = ({
             messageId,
             chatId,
         }: {
             messageId: string;
             chatId: string;
-            newLastMessage: ChatMessage | null;
+            newLastMessage: ChatMessageAttributes | null;
         }) => {
             if (chat.id === chatId) {
                 setMessages((prev) =>
@@ -131,7 +137,7 @@ const ChatWindow = ({
             }
         };
 
-        const handleNewMessage = (newMsg: ChatMessage) => {
+        const handleNewMessage = (newMsg: ChatMessageAttributes) => {
             if (newMsg.chatId !== chat.id) return;
 
             setMessages((prev) => {
@@ -147,6 +153,19 @@ const ChatWindow = ({
             }
         };
 
+        const handleEditMessage = (data: {
+            messageId: string;
+            content: string;
+        }) => {
+            setMessages((prev) =>
+                prev.map((item) =>
+                    item.id === data.messageId
+                        ? { ...item, content: data.content }
+                        : item
+                )
+            );
+        };
+
         const handleTyping = (data: {
             chatId: string;
             userId: string;
@@ -159,29 +178,41 @@ const ChatWindow = ({
 
         socket.on('message:new', handleNewMessage);
         socket.on('typing:update', handleTyping);
-        socket.on('message:deleted', onMessageDeleted);
+        socket.on('message:delete', handleMessageDelete);
+        socket.on('message:update', handleEditMessage);
 
         return () => {
             socket.off('message:new', handleNewMessage);
             socket.off('typing:update', handleTyping);
-            socket.off('message:deleted', onMessageDeleted);
+            socket.off('message:delete', handleMessageDelete);
+            socket.off('message:update', handleEditMessage);
         };
     }, [socket, currentUserId, chat?.id]);
 
+    const lastMessageId = messages[messages.length - 1]?.id;
+    const prevLastMessageIdRef = useRef<string | undefined>(undefined);
+
     useEffect(() => {
-        if (messages.length === 0) return;
+        if (!lastMessageId) return;
 
         if (isLoadingMoreRef.current) {
             isLoadingMoreRef.current = false;
+            prevLastMessageIdRef.current = lastMessageId;
             return;
         }
 
-        bottomRef.current?.scrollIntoView({
-            behavior: isInitialLoadRef.current ? 'instant' : 'smooth',
-        });
+        if (
+            isInitialLoadRef.current ||
+            prevLastMessageIdRef.current !== lastMessageId
+        ) {
+            bottomRef.current?.scrollIntoView({
+                behavior: isInitialLoadRef.current ? 'instant' : 'smooth',
+            });
+            isInitialLoadRef.current = false;
+        }
 
-        isInitialLoadRef.current = false;
-    }, [messages, isTyping]);
+        prevLastMessageIdRef.current = lastMessageId;
+    }, [lastMessageId]);
 
     if (!chat && !searchedUser) {
         return (
@@ -201,7 +232,6 @@ const ChatWindow = ({
         isLoadingMoreRef.current = true;
 
         try {
-            // offset-ը հավասար է արդեն բեռնված նամակների քանակին
             const res = await chatApiService.getChatMessages(
                 chat.id,
                 40,
@@ -223,11 +253,11 @@ const ChatWindow = ({
                     return [...uniqueOlder, ...prev];
                 });
 
-                // Պահպանում ենք սքրոլի դիրքը նոր նամակները վերևից ավելանալուց հետո
                 requestAnimationFrame(() => {
                     if (container) {
                         const newScrollHeight = container.scrollHeight;
-                        container.scrollTop = newScrollHeight - prevScrollHeight;
+                        container.scrollTop =
+                            newScrollHeight - prevScrollHeight;
                     }
                 });
             } else {
@@ -241,7 +271,6 @@ const ChatWindow = ({
     };
 
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-        // Երբ սքրոլը հասնում է վերևին (50px մոտիկ)
         if (e.currentTarget.scrollTop <= 50) {
             loadMoreMessages();
         }
@@ -264,7 +293,7 @@ const ChatWindow = ({
         }
     };
 
-    const appendUniqueMessage = (msg: ChatMessage) => {
+    const appendUniqueMessage = (msg: ChatMessageAttributes) => {
         setMessages((prev) =>
             prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
         );
@@ -310,8 +339,8 @@ const ChatWindow = ({
                     { recipientUsername: searchedUser, content },
                     async (res: {
                         ok: boolean;
-                        rawMessage?: ChatMessage;
-                        message?: ChatMessage;
+                        rawMessage?: ChatMessageAttributes;
+                        message?: ChatMessageAttributes;
                         chatId?: string;
                     }) => {
                         const sentMsg = res?.rawMessage || res?.message;
@@ -365,7 +394,7 @@ const ChatWindow = ({
         }
     };
 
-    const handleDelete = async () => {
+    const handleDeleteChat = async () => {
         if (chat) {
             const res = await deleteChatAction(chat.id);
             if (res.success) {
@@ -404,8 +433,53 @@ const ChatWindow = ({
         }
     };
 
+    const handleEditMessage = async (messageId: string, content: string) => {
+        if (socket && isConnected) {
+            socket.emit(
+                'message:update',
+                { messageId, content },
+                async (res: { ok: boolean }) => {
+                    if (res?.ok) {
+                        setMessages((prev) =>
+                            prev.map((item) =>
+                                item.id === messageId
+                                    ? { ...item, content }
+                                    : { ...item }
+                            )
+                        );
+                    } else {
+                        const fallback = await editMessageAction(
+                            messageId,
+                            content
+                        );
+                        if (fallback?.success) {
+                            setMessages((prev) =>
+                                prev.map((item) =>
+                                    item.id === messageId
+                                        ? { ...item, content }
+                                        : { ...item }
+                                )
+                            );
+                        }
+                    }
+                }
+            );
+        } else {
+            const res = await editMessageAction(messageId, content);
+            if (res?.success) {
+                setMessages((prev) =>
+                    prev.map((item) =>
+                        item.id === messageId
+                            ? { ...item, content }
+                            : { ...item }
+                    )
+                );
+            }
+        }
+    };
+
     return (
-        <section className="flex h-full flex-1 flex-col bg-background">
+        <section className="flex h-full min-h-0 flex-1 flex-col bg-background">
             <header className="flex items-center justify-between border-b px-4 py-3">
                 <div className="flex items-center gap-3">
                     <Button
@@ -458,7 +532,7 @@ const ChatWindow = ({
                     ></DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                            onClick={handleDelete}
+                            onClick={handleDeleteChat}
                             className="text-destructive"
                         >
                             <Trash2 className="mr-2 h-4 w-4" />
@@ -468,8 +542,11 @@ const ChatWindow = ({
                 </DropdownMenu>
             </header>
 
-            <div ref={scrollContainerRef}
-                 onScroll={handleScroll} className="flex-1 space-y-3 overflow-y-auto bg-muted/10 p-4">
+            <div
+                ref={scrollContainerRef}
+                onScroll={handleScroll}
+                className="flex-1 overflow-y-auto bg-muted/10 p-4 scrollbar-none"
+            >
                 {loadingMore && (
                     <p className="py-2 text-center text-xs text-muted-foreground">
                         Loading older messages...
@@ -485,7 +562,7 @@ const ChatWindow = ({
                         Start
                     </p>
                 ) : (
-                    messages.map((msg) => {
+                    messages.map((msg, index) => {
                         const isMine = msg.senderId === currentUserId;
                         return (
                             <div
@@ -497,50 +574,13 @@ const ChatWindow = ({
                                         : 'mr-auto items-start'
                                 )}
                             >
-                                <div
-                                    className={cn(
-                                        'group relative wrap-break-word rounded-2xl px-3.5 py-2 text-sm',
-                                        isMine
-                                            ? 'rounded-br-sm bg-primary text-primary-foreground'
-                                            : 'rounded-bl-sm bg-muted text-foreground'
-                                    )}
-                                >
-                                    {msg.content}
-                                    <div
-                                        className={cn(
-                                            'absolute bottom-[calc(100%-20px)] hidden items-center gap-1 bg-transparent pr-4',
-                                            isMine &&
-                                                'right-[calc(100%-10px)] group-hover:flex'
-                                        )}
-                                    >
-                                        <Button
-                                            variant="outline"
-                                            size="icon-xs"
-                                            className="cursor-pointer text-muted-foreground"
-                                        >
-                                            <Pen />
-                                        </Button>
-                                        <Button
-                                            variant="destructive"
-                                            size="icon-xs"
-                                            className="cursor-pointer"
-                                            onClick={() =>
-                                                handleDeleteMessage(msg.id)
-                                            }
-                                        >
-                                            <Trash2 />
-                                        </Button>
-                                    </div>
-                                </div>
-                                <span className="mt-1 px-1 text-[10px] text-muted-foreground">
-                                    {new Date(msg.createdAt).toLocaleTimeString(
-                                        [],
-                                        {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        }
-                                    )}
-                                </span>
+                                <ChatMessage
+                                    message={msg}
+                                    nextMessage={messages[index + 1]}
+                                    isMine={isMine}
+                                    onDelete={handleDeleteMessage}
+                                    onEdit={handleEditMessage}
+                                />
                             </div>
                         );
                     })

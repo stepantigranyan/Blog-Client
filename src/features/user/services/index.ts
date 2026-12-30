@@ -17,7 +17,6 @@ import {
 } from '@features/user/shemas/publicInformation.editing.shema';
 
 import { SecureInformationEditingShema } from '@features/user/shemas/secureInformation.editing.shema';
-import { UserAttributes } from '@features/auth/types';
 
 export interface ChangePublicInformationAttributes {
     values: PublicInformationChangingAttributes;

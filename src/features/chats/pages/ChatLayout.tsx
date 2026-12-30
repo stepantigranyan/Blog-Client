@@ -7,18 +7,42 @@ import { useChatSocket } from '@/hooks/useChatSocket';
 import { ChatItem, ChatMessage } from '@features/chats/types';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/auth.context';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 interface ChatLayoutProps {
-    initialChats: ChatItem[];
+    initialChats: {
+        chats: ChatItem[];
+        total: number;
+        page: number;
+        totalPages: number;
+    };
 }
 
-const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
-    const router = useRouter();
-    const pathname = usePathname();
+interface ChatUpdatedPayload {
+    chatId: string;
+    lastMessage?: ChatMessage | null;
+    unreadCount?: number;
+    chat?: Partial<ChatItem> & { id?: string };
+}
 
+const sortChatsByRecent = (list: ChatItem[]) =>
+    [...list].sort((a, b) => {
+        const timeA = new Date(
+            a.lastMessage?.createdAt || a.updatedAt || 0
+        ).getTime();
+        const timeB = new Date(
+            b.lastMessage?.createdAt || b.updatedAt || 0
+        ).getTime();
+        return timeB - timeA;
+    });
+
+const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
+    const pathname = usePathname();
     const { user } = useAuth();
-    const [chats, setChats] = useState<ChatItem[]>(initialChats);
+
+    const [chats, setChats] = useState<ChatItem[]>(() =>
+        sortChatsByRecent(initialChats.chats || [])
+    );
     const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
     const [onlineUsers, setOnlineUsers] = useState<Record<string, boolean>>({});
     const { socket, isConnected } = useChatSocket();
@@ -30,13 +54,7 @@ const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
     }, [selectedChatId]);
 
     useEffect(() => {
-        if (isConnected) {
-            router.refresh();
-        }
-    }, [isConnected, router]);
-
-    useEffect(() => {
-        if (!socket) return;
+        if (!socket || !isConnected) return;
 
         const userIds = Array.from(
             new Set(
@@ -55,7 +73,7 @@ const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
                 }
             );
         }
-    }, [socket, chats.length]);
+    }, [socket, isConnected, chats]);
 
     useEffect(() => {
         if (!socket) return;
@@ -70,37 +88,71 @@ const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
             setOnlineUsers((prev) => ({ ...prev, [userId]: isOnline }));
         };
 
-        const handleChatUpdated = (payload: {
-            chatId: string;
-            lastMessage: ChatMessage;
-        }) => {
+        const handleChatUpdated = (payload: ChatUpdatedPayload) => {
+            const targetId = payload.chat?.id || payload.chatId;
+            if (!targetId) return;
+
             setChats((prev) => {
-                const updated = prev.map((chat) => {
-                    if (chat.id !== payload.chatId) return chat;
+                const existingIndex = prev.findIndex((c) => c.id === targetId);
+                const isCurrentlyOpen = selectedChatIdRef.current === targetId;
 
-                    const isCurrentlyOpen =
-                        selectedChatIdRef.current === chat.id;
-                    const isFromMe = payload.lastMessage.senderId === user?.id;
+                const nextLastMessage =
+                    payload.lastMessage !== undefined
+                        ? payload.lastMessage
+                        : payload.chat?.lastMessage !== undefined
+                          ? payload.chat.lastMessage
+                          : existingIndex !== -1
+                            ? prev[existingIndex].lastMessage
+                            : null;
 
-                    return {
-                        ...chat,
-                        lastMessage: payload.lastMessage,
-                        unreadCount:
-                            isCurrentlyOpen || isFromMe
-                                ? 0
-                                : (chat.unreadCount || 0) + 1,
-                    };
-                });
-
-                return [...updated].sort(
-                    (a, b) =>
-                        new Date(
-                            b.lastMessage?.createdAt || b.updatedAt
-                        ).getTime() -
-                        new Date(
-                            a.lastMessage?.createdAt || a.updatedAt
-                        ).getTime()
+                const isFromMe = Boolean(
+                    user?.id && nextLastMessage?.senderId === user.id
                 );
+
+                const resolvedUnread =
+                    isCurrentlyOpen || isFromMe
+                        ? 0
+                        : (payload.unreadCount ??
+                          payload.chat?.unreadCount ??
+                          (existingIndex !== -1
+                              ? prev[existingIndex].unreadCount
+                              : 0));
+
+                const nextUpdatedAt =
+                    nextLastMessage?.createdAt ||
+                    payload.chat?.updatedAt ||
+                    new Date().toISOString();
+
+                if (existingIndex !== -1) {
+                    const existing = prev[existingIndex];
+                    const merged: ChatItem = {
+                        ...existing,
+                        ...(payload.chat || {}),
+                        id: existing.id,
+                        lastMessage: nextLastMessage,
+                        unreadCount: resolvedUnread,
+                        updatedAt: nextUpdatedAt,
+                    };
+
+                    const nextList = prev.map((chat, idx) =>
+                        idx === existingIndex ? merged : chat
+                    );
+                    return sortChatsByRecent(nextList);
+                }
+
+                if (!payload.chat) {
+                    return prev;
+                }
+
+                const newChatItem: ChatItem = {
+                    ...(payload.chat as ChatItem),
+                    id: targetId,
+                    lastMessage: nextLastMessage,
+                    unreadCount: resolvedUnread,
+                    updatedAt: nextUpdatedAt,
+                };
+
+                return sortChatsByRecent([newChatItem, ...prev]);
             });
         };
 
@@ -128,64 +180,23 @@ const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
         }
     };
 
-    const handleChatUpdated = (payload: {
-        chatId: string;
-        lastMessage: ChatMessage;
-        chat?: ChatItem;
-    }) => {
-        setChats((prev) => {
-            const exists = prev.some((chat) => chat.id === payload.chatId);
-            let nextChats: ChatItem[];
-
-            if (exists) {
-                nextChats = prev.map((chat) => {
-                    if (chat.id !== payload.chatId) return chat;
-                    const isCurrentlyOpen =
-                        selectedChatIdRef.current === chat.id;
-                    const isFromMe = payload.lastMessage.senderId === user?.id;
-                    return {
-                        ...chat,
-                        lastMessage: payload.lastMessage,
-                        unreadCount:
-                            isCurrentlyOpen || isFromMe
-                                ? 0
-                                : (chat.unreadCount || 0) + 1,
-                    };
-                });
-            } else if (payload.chat) {
-                const isFromMe = payload.lastMessage.senderId === user?.id;
-                nextChats = [
-                    {
-                        ...payload.chat,
-                        lastMessage: payload.lastMessage,
-                        unreadCount: isFromMe ? 0 : 1,
-                    },
-                    ...prev,
-                ];
-            } else {
-                return prev;
-            }
-
-            return [...nextChats].sort(
-                (a, b) =>
-                    new Date(
-                        b.lastMessage?.createdAt || b.updatedAt
-                    ).getTime() -
-                    new Date(a.lastMessage?.createdAt || a.updatedAt).getTime()
-            );
-        });
-    };
-
     const handleAddChat = (item: ChatItem) => {
-        setChats((prev) =>
-            prev.some((c) => c.id === item.id) ? prev : [item, ...prev]
-        );
+        setChats((prev) => {
+            const exists = prev.some((c) => c.id === item.id);
+            const next = exists
+                ? prev.map((c) => (c.id === item.id ? { ...c, ...item } : c))
+                : [item, ...prev];
+            return sortChatsByRecent(next);
+        });
         setSelectedChatId(item.id);
         window.history.replaceState(null, '', pathname);
     };
 
     const handleOpenNewChat = (item: ChatItem) => {
-        setChats((prev) => [item, ...prev]);
+        setChats((prev) => {
+            if (prev.some((c) => c.id === item.id)) return prev;
+            return sortChatsByRecent([item, ...prev]);
+        });
     };
 
     const selectedChat = chats.find((c) => c.id === selectedChatId) || null;
@@ -204,6 +215,8 @@ const ChatLayout = ({ initialChats }: ChatLayoutProps) => {
             >
                 <ChatSidebar
                     chats={chats}
+                    socket={socket}
+                    isConnected={isConnected}
                     selectedChatId={selectedChatId}
                     onlineUsers={onlineUsers}
                     onSelectChat={handleSelectChat}

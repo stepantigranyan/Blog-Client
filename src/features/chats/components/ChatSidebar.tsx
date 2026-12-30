@@ -9,10 +9,13 @@ import { ChatItem } from '@features/chats/types';
 import { cn } from '@/lib/utils';
 import CreateChat from '@features/chats/components/CreateChat';
 import { useSearchParams } from 'next/navigation';
+import {Socket} from "socket.io-client";
 
 interface ChatSidebarProps {
     chats: ChatItem[];
     selectedChatId: string | null;
+    socket: Socket | null;
+    isConnected: boolean;
     onlineUsers?: Record<string, boolean>;
     onSelectChat: (chatId: string) => void;
     onOpenNewChat?: (item: ChatItem) => void;
@@ -21,11 +24,15 @@ interface ChatSidebarProps {
 const ChatSidebar = ({
     chats,
     selectedChatId,
+    socket,
+    isConnected,
     onlineUsers = {},
     onSelectChat,
 }: ChatSidebarProps) => {
     const searchParams = useSearchParams();
 
+
+    const [openDialog, setOpenDialog] = useState<boolean>(false);
     const [search, setSearch] = useState('');
     const filteredChats = chats.filter((chat) =>
         (chat.title || '').toLowerCase().includes(search.toLowerCase())
@@ -50,7 +57,7 @@ const ChatSidebar = ({
                 <h1 className="text-lg font-bold tracking-tight">Messages</h1>
 
                 <div className="flex items-center gap-2">
-                    <CreateChat />
+                    <CreateChat socket={socket} isConnected={isConnected} open={openDialog} onOpen={setOpenDialog} />
                 </div>
             </div>
 
@@ -66,7 +73,7 @@ const ChatSidebar = ({
                 </div>
             </div>
 
-            <ScrollArea className="flex-1">
+            <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col gap-1 p-2">
                     {filteredChats.length === 0 ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
